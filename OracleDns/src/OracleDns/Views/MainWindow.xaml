@@ -128,7 +128,7 @@
             </Setter>
         </Style>
 
-        <Style x:Key="FilterPillButton" TargetType="Button">
+        <Style x:Key="FilterPillRadio" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             <Setter Property="BorderThickness" Value="0" />
@@ -138,7 +138,7 @@
             <Setter Property="Padding" Value="8,4" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
+                    <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -147,16 +147,10 @@
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                             </Trigger>
-                            <DataTrigger Value="True">
-                                <DataTrigger.Binding>
-                                    <MultiBinding Converter="{StaticResource ValuesMatch}">
-                                        <Binding Path="DataContext.ActiveFilter" RelativeSource="{RelativeSource AncestorType=Window}" />
-                                        <Binding Path="CommandParameter" RelativeSource="{RelativeSource TemplatedParent}" />
-                                    </MultiBinding>
-                                </DataTrigger.Binding>
+                            <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                            </DataTrigger>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -729,18 +723,22 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource FilterPillButton}" Margin="0,0,2,0"
-                                    Command="{Binding SetFilterCommand}" CommandParameter="All"
-                                    Content="{DynamicResource Str_CategoryAll}" />
-                            <Button Style="{StaticResource FilterPillButton}" Margin="0,0,2,0"
-                                    Command="{Binding SetFilterCommand}" CommandParameter="Global"
-                                    Content="{DynamicResource Str_CategoryGlobal}" />
-                            <Button Style="{StaticResource FilterPillButton}" Margin="0,0,2,0"
-                                    Command="{Binding SetFilterCommand}" CommandParameter="IranFriendly"
-                                    Content="{DynamicResource Str_CategoryIran}" />
-                            <Button Style="{StaticResource FilterPillButton}"
-                                    Command="{Binding SetFilterCommand}" CommandParameter="Favorites"
-                                    Content="{DynamicResource Str_CategoryFavorites}" />
+                            <RadioButton Style="{StaticResource FilterPillRadio}" GroupName="PresetFilter" Margin="0,0,2,0"
+                                         IsChecked="{Binding ActiveFilter, Converter={StaticResource EnumEquals}, ConverterParameter=All, Mode=OneWay}"
+                                         Command="{Binding SetFilterCommand}" CommandParameter="All"
+                                         Content="{DynamicResource Str_CategoryAll}" />
+                            <RadioButton Style="{StaticResource FilterPillRadio}" GroupName="PresetFilter" Margin="0,0,2,0"
+                                         IsChecked="{Binding ActiveFilter, Converter={StaticResource EnumEquals}, ConverterParameter=Global, Mode=OneWay}"
+                                         Command="{Binding SetFilterCommand}" CommandParameter="Global"
+                                         Content="{DynamicResource Str_CategoryGlobal}" />
+                            <RadioButton Style="{StaticResource FilterPillRadio}" GroupName="PresetFilter" Margin="0,0,2,0"
+                                         IsChecked="{Binding ActiveFilter, Converter={StaticResource EnumEquals}, ConverterParameter=IranFriendly, Mode=OneWay}"
+                                         Command="{Binding SetFilterCommand}" CommandParameter="IranFriendly"
+                                         Content="{DynamicResource Str_CategoryIran}" />
+                            <RadioButton Style="{StaticResource FilterPillRadio}" GroupName="PresetFilter"
+                                         IsChecked="{Binding ActiveFilter, Converter={StaticResource EnumEquals}, ConverterParameter=Favorites, Mode=OneWay}"
+                                         Command="{Binding SetFilterCommand}" CommandParameter="Favorites"
+                                         Content="{DynamicResource Str_CategoryFavorites}" />
                         </StackPanel>
 
                         <TextBox Grid.Column="1" Width="112"

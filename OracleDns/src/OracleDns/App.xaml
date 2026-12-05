@@ -16,7 +16,7 @@
             <conv:LatencyToBrushConverter x:Key="LatencyToBrush" />
             <conv:LogLevelToBrushConverter x:Key="LogLevelToBrush" />
             <conv:NullToVisibilityConverter x:Key="NullToVis" />
-            <conv:ValuesMatchConverter x:Key="ValuesMatch" />
+            <conv:EnumEqualsConverter x:Key="EnumEquals" />
 
             <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI Semibold, Segoe UI</FontFamily>
             <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI, Arial</FontFamily>

@@ -114,16 +114,12 @@ public sealed class NullToVisibilityConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-public sealed class ValuesMatchConverter : IMultiValueConverter
+public sealed class EnumEqualsConverter : IValueConverter
 {
-    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
-    {
-        if (values is null || values.Length < 2 || values[0] is null || values[1] is null)
-            return false;
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is not null && parameter is not null &&
+        string.Equals(value.ToString(), parameter.ToString(), StringComparison.OrdinalIgnoreCase);
 
-        return string.Equals(values[0].ToString(), values[1].ToString(), StringComparison.OrdinalIgnoreCase);
-    }
-
-    public object[] ConvertBack(object value, Type targetType, object[] targetTypes, object parameter, CultureInfo culture) =>
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
