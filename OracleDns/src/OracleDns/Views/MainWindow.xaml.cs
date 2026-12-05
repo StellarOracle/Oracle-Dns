@@ -46,7 +46,7 @@ public partial class MainWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
 
-        var dark = _viewModel.IsDarkTheme ? 1 : 0;
+        var dark = 1;
         _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int));
 
         var mica = DwmSbtMainWindow;
@@ -59,10 +59,9 @@ public partial class MainWindow : Window
             DragMove();
     }
 
-    private void ToggleTheme_Click(object sender, RoutedEventArgs e)
+    private void ToggleLanguage_Click(object sender, RoutedEventArgs e)
     {
-        _viewModel.IsDarkTheme = !_viewModel.IsDarkTheme;
-        EnableWindows11MicaBackdrop();
+        _viewModel.IsPersianLanguage = !_viewModel.IsPersianLanguage;
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => Hide();

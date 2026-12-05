@@ -3,7 +3,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_AppTitle">اوراکل</sys:String>
     <sys:String x:Key="Str_Subtitle">تغییردهنده دی‌ان‌اس ویندوز</sys:String>
-    <sys:String x:Key="Str_TabDns">دی‌ان‌اس</sys:String>
+    <sys:String x:Key="Str_TabDns">سرورها</sys:String>
     <sys:String x:Key="Str_TabCustom">پروفایل‌ها</sys:String>
     <sys:String x:Key="Str_TabSettings">تنظیمات</sys:String>
     <sys:String x:Key="Str_AdapterLabel">کارت شبکه</sys:String>
@@ -13,12 +13,12 @@
     <sys:String x:Key="Str_StatusConnected">متصل</sys:String>
     <sys:String x:Key="Str_StatusDhcp">خودکار (DHCP)</sys:String>
     <sys:String x:Key="Str_StatusCustom">سفارشی فعال</sys:String>
-    <sys:String x:Key="Str_CurrentDns">دی‌ان‌اس فعلی (IPv4 / IPv6)</sys:String>
+    <sys:String x:Key="Str_CurrentDns">دی‌ان‌اس فعلی</sys:String>
     <sys:String x:Key="Str_FindFastest">سریع‌ترین</sys:String>
-    <sys:String x:Key="Str_FlushDns">پاکسازی کش</sys:String>
-    <sys:String x:Key="Str_ResetDhcp">بازگشت DHCP</sys:String>
-    <sys:String x:Key="Str_VerifyLeak">تست اتصال</sys:String>
-    <sys:String x:Key="Str_EnableDoh">دی‌ان‌اس روی HTTPS (ویندوز ۱۱)</sys:String>
+    <sys:String x:Key="Str_FlushDns">پاکسازی</sys:String>
+    <sys:String x:Key="Str_ResetDhcp">DHCP</sys:String>
+    <sys:String x:Key="Str_VerifyLeak">بررسی</sys:String>
+    <sys:String x:Key="Str_EnableDoh">DoH (ویندوز ۱۱)</sys:String>
     <sys:String x:Key="Str_CategoryAll">همه</sys:String>
     <sys:String x:Key="Str_CategoryGlobal">جهانی</sys:String>
     <sys:String x:Key="Str_CategoryIran">تحریم‌شکن</sys:String>
@@ -26,13 +26,12 @@
     <sys:String x:Key="Str_AddProfile">+ افزودن پروفایل</sys:String>
     <sys:String x:Key="Str_ImportJson">ورود JSON</sys:String>
     <sys:String x:Key="Str_ExportJson">خروجی JSON</sys:String>
-    <sys:String x:Key="Str_RestoreBackup">بازگردانی بکاپ اولیه</sys:String>
-    <sys:String x:Key="Str_CopyLogs">کپی گزارش‌ها</sys:String>
+    <sys:String x:Key="Str_RestoreBackup">بازگردانی بکاپ</sys:String>
+    <sys:String x:Key="Str_CopyLogs">کپی</sys:String>
     <sys:String x:Key="Str_StartWithWindows">اجرا با روشن شدن ویندوز</sys:String>
     <sys:String x:Key="Str_StartMinimized">اجرای مخفی در سینی سیستم</sys:String>
     <sys:String x:Key="Str_AutoApply">اعمال خودکار آخرین دی‌ان‌اس</sys:String>
     <sys:String x:Key="Str_AutoUpdate">بررسی آپدیت گیت‌هاب در شروع</sys:String>
-    <sys:String x:Key="Str_ThemeLabel">پوسته</sys:String>
-    <sys:String x:Key="Str_LanguageLabel">زبان برنامه</sys:String>
+    <sys:String x:Key="Str_LanguageLabel">زبان فارسی (RTL)</sys:String>
     <sys:String x:Key="Str_CheckUpdatesNow">بررسی نسخه جدید</sys:String>
 </ResourceDictionary>

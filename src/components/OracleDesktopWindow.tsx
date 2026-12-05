@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -8,6 +8,7 @@ import {
   Power,
   RefreshCw,
   RotateCcw,
+  Search,
   ShieldCheck,
   Star,
   Trash2,
@@ -32,89 +33,91 @@ interface LogLine {
   message: string;
 }
 
+interface OracleDesktopWindowProps {
+  selectedPresetId?: string;
+  onSelectPreset?: (id: string) => void;
+}
+
 const COPY = {
   en: {
     appTitle: 'Oracle',
-    tabDns: 'DNS',
+    tabDns: 'DNS Servers',
     tabProfiles: 'Profiles',
     tabSettings: 'Settings',
-    findFastest: 'Find Fastest',
+    findFastest: 'Fastest',
     flush: 'Flush',
     dhcp: 'DHCP',
     verify: 'Verify',
-    dohLabel: 'DNS over HTTPS (Win 11)',
+    dohShort: 'DoH',
     all: 'All',
     global: 'Global',
-    iran: 'Iran-Friendly',
-    fav: 'Favorites',
-    searchPlaceholder: 'Search...',
-    addProfile: 'Add Profile',
+    iran: 'Iran',
+    fav: 'Saved',
+    searchPlaceholder: 'Search DNS...',
+    addProfile: '+ Add Profile',
     importJson: 'Import',
     exportJson: 'Export',
-    restoreBackup: 'Restore Original Backup',
+    restoreBackup: 'Restore Backup',
     checkUpdates: 'Check Updates',
-    copyLogs: 'Copy Logs',
+    copyLogs: 'Copy',
     startWin: 'Start with Windows',
     startMin: 'Start minimized to tray',
     autoApply: 'Auto-apply last DNS on launch',
     autoUpdate: 'Check GitHub Releases on launch',
-    darkTheme: 'Dark Theme (#0B0D10)',
     persianLang: 'Persian RTL (فارسی)',
     connectedPrefix: 'CONNECTED',
     dhcpStatus: 'AUTOMATIC (DHCP)',
-    terminalTitle: 'ORACLE TERMINAL',
-    ipv4Dns: 'IPv4 DNS',
-    ipv6Dns: 'IPv6 DNS',
+    activityTitle: 'Activity',
+    dnsLabel: 'DNS',
   },
   fa: {
     appTitle: 'اوراکل',
-    tabDns: 'دی‌ان‌اس',
+    tabDns: 'سرورها',
     tabProfiles: 'پروفایل‌ها',
     tabSettings: 'تنظیمات',
     findFastest: 'سریع‌ترین',
     flush: 'پاکسازی',
     dhcp: 'DHCP',
-    verify: 'تست DNS',
-    dohLabel: 'دی‌ان‌اس روی HTTPS (ویندوز ۱۱)',
+    verify: 'بررسی',
+    dohShort: 'DoH',
     all: 'همه',
     global: 'جهانی',
     iran: 'تحریم‌شکن',
     fav: 'محبوب‌ها',
     searchPlaceholder: 'جستجو...',
-    addProfile: 'افزودن پروفایل',
+    addProfile: '+ افزودن پروفایل',
     importJson: 'ورود JSON',
     exportJson: 'خروجی JSON',
-    restoreBackup: 'بازگردانی بکاپ اولیه',
+    restoreBackup: 'بازگردانی بکاپ',
     checkUpdates: 'بررسی نسخه جدید',
-    copyLogs: 'کپی گزارش',
+    copyLogs: 'کپی',
     startWin: 'اجرا با روشن شدن ویندوز',
     startMin: 'اجرای مخفی در سینی سیستم',
     autoApply: 'اعمال خودکار آخرین دی‌ان‌اس',
     autoUpdate: 'بررسی آپدیت گیت‌هاب در شروع',
-    darkTheme: 'پوسته تیره (#0B0D10)',
     persianLang: 'زبان فارسی (RTL)',
     connectedPrefix: 'متصل',
     dhcpStatus: 'خودکار (DHCP)',
-    terminalTitle: 'ترمینال اوراکل',
-    ipv4Dns: 'دی‌ان‌اس IPv4',
-    ipv6Dns: 'دی‌ان‌اس IPv6',
+    activityTitle: 'گزارش فعالیت',
+    dnsLabel: 'DNS',
   },
 };
 
 function nowStamp(): string {
-  const d = new Date();
-  return d.toTimeString().slice(0, 8);
+  return new Date().toTimeString().slice(0, 8);
 }
 
-export function OracleDesktopWindow() {
+export function OracleDesktopWindow({
+  selectedPresetId: controlledPresetId,
+  onSelectPreset,
+}: OracleDesktopWindowProps = {}) {
   const [adapters, setAdapters] = useState<AdapterItem[]>(INITIAL_ADAPTERS);
   const [selectedAdapterId, setSelectedAdapterId] = useState<string>(INITIAL_ADAPTERS[0].id);
   const [presets, setPresets] = useState<DnsPresetItem[]>(BUILT_IN_PRESETS);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('cloudflare');
+  const [internalPresetId, setInternalPresetId] = useState<string>('cloudflare');
   const [activeNav, setActiveNav] = useState<'dns' | 'profiles' | 'settings'>('dns');
   const [filterCat, setFilterCat] = useState<'all' | 'Global' | 'IranFriendly' | 'favorites'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isDarkWindow, setIsDarkWindow] = useState(true);
   const [isPersian, setIsPersian] = useState(false);
   const [enableDoh, setEnableDoh] = useState(true);
   const [startWithWindows, setStartWithWindows] = useState(false);
@@ -124,7 +127,6 @@ export function OracleDesktopWindow() {
   const [isBenchmarking, setIsBenchmarking] = useState(false);
   const [copiedLogs, setCopiedLogs] = useState(false);
 
-  // Profile editor modal inside window
   const [showEditor, setShowEditor] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formName, setFormName] = useState('');
@@ -144,8 +146,19 @@ export function OracleDesktopWindow() {
   const terminalScrollRef = useRef<HTMLDivElement>(null);
   const t = isPersian ? COPY.fa : COPY.en;
 
+  useEffect(() => {
+    if (controlledPresetId) {
+      setInternalPresetId(controlledPresetId);
+    }
+  }, [controlledPresetId]);
+
+  const selectPreset = (id: string) => {
+    setInternalPresetId(id);
+    onSelectPreset?.(id);
+  };
+
   const selectedAdapter = adapters.find((a) => a.id === selectedAdapterId) ?? adapters[0];
-  const selectedPreset = presets.find((p) => p.id === selectedPresetId) ?? presets[0];
+  const selectedPreset = presets.find((p) => p.id === internalPresetId) ?? presets[0];
   const isConnected = !selectedAdapter.isDhcp && selectedAdapter.currentIpv4Dns.length > 0;
 
   const appendLog = (level: LogLine['level'], message: string) => {
@@ -225,7 +238,7 @@ export function OracleDesktopWindow() {
       setPresets(updated);
       const fastest = findFastestPreset(updated);
       if (fastest) {
-        setSelectedPresetId(fastest.id);
+        selectPreset(fastest.id);
         appendLog('success', `Fastest DNS: ${fastest.name} (${fastest.latencyMs} ms)`);
       }
       setIsBenchmarking(false);
@@ -335,13 +348,13 @@ export function OracleDesktopWindow() {
         dohTemplate: formDoh.trim(),
         category: 'Custom',
         badgeText: badge,
-        accentHex: '#22D3EE',
+        accentHex: '#38BDF8',
         isFavorite: true,
         isCustom: true,
         latencyMs: null,
       };
       setPresets((prev) => [...prev, newProfile]);
-      setSelectedPresetId(id);
+      selectPreset(id);
       appendLog('success', `Saved profile '${newProfile.name}' (${newProfile.primaryIpv4})`);
     }
     setShowEditor(false);
@@ -349,8 +362,8 @@ export function OracleDesktopWindow() {
 
   const handleDeleteProfile = (profile: DnsPresetItem) => {
     setPresets((prev) => prev.filter((p) => p.id !== profile.id));
-    if (selectedPresetId === profile.id) {
-      setSelectedPresetId('cloudflare');
+    if (internalPresetId === profile.id) {
+      selectPreset('cloudflare');
     }
     appendLog('info', `Deleted profile '${profile.name}'`);
   };
@@ -372,14 +385,18 @@ export function OracleDesktopWindow() {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text) as Partial<DnsPresetItem>[];
-      const valid = parsed.filter((p) => p.primaryIpv4 && !validateProfileInput({
-        name: p.name ?? 'Imported',
-        primaryIpv4: p.primaryIpv4,
-        secondaryIpv4: p.secondaryIpv4 ?? '',
-        primaryIpv6: p.primaryIpv6 ?? '',
-        secondaryIpv6: p.secondaryIpv6 ?? '',
-        dohTemplate: p.dohTemplate ?? '',
-      }));
+      const valid = parsed.filter(
+        (p) =>
+          p.primaryIpv4 &&
+          !validateProfileInput({
+            name: p.name ?? 'Imported',
+            primaryIpv4: p.primaryIpv4,
+            secondaryIpv4: p.secondaryIpv4 ?? '',
+            primaryIpv6: p.primaryIpv6 ?? '',
+            secondaryIpv6: p.secondaryIpv6 ?? '',
+            dohTemplate: p.dohTemplate ?? '',
+          })
+      );
       const normalized: DnsPresetItem[] = valid.map((p, idx) => ({
         id: p.id || `import-${Date.now()}-${idx}`,
         name: p.name || 'Imported DNS',
@@ -391,7 +408,7 @@ export function OracleDesktopWindow() {
         dohTemplate: p.dohTemplate || '',
         category: 'Custom',
         badgeText: (p.name || 'IM').slice(0, 2).toUpperCase(),
-        accentHex: '#22D3EE',
+        accentHex: '#38BDF8',
         isFavorite: true,
         isCustom: true,
         latencyMs: null,
@@ -405,12 +422,6 @@ export function OracleDesktopWindow() {
     }
   };
 
-  const bgPrimary = isDarkWindow ? 'bg-[#0B0D10] text-slate-100 border-[#242C3A]' : 'bg-[#F4F6F9] text-slate-900 border-slate-300';
-  const bgSurface = isDarkWindow ? 'bg-[#12161D] border-[#242C3A]' : 'bg-white border-slate-200';
-  const bgElevated = isDarkWindow ? 'bg-[#171C26]' : 'bg-slate-100';
-  const textMuted = isDarkWindow ? 'text-slate-400' : 'text-slate-500';
-  const accentText = isDarkWindow ? 'text-cyan-400' : 'text-cyan-700';
-
   const statusText = isConnected
     ? `${t.connectedPrefix} · ${selectedPreset?.name ?? selectedAdapter.currentIpv4Dns[0]}`
     : t.dhcpStatus;
@@ -419,57 +430,45 @@ export function OracleDesktopWindow() {
     <div
       dir={isPersian ? 'rtl' : 'ltr'}
       data-testid="oracle-desktop-window"
-      className={`relative w-[420px] h-[640px] rounded-[12px] border shadow-2xl flex flex-col p-3.5 select-none overflow-hidden transition-colors duration-200 ${
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 90% 42% at 50% 22%, rgba(56, 189, 248, 0.08), transparent 72%)',
+      }}
+      className={`relative w-[420px] h-[640px] rounded-[14px] bg-[#0E1015] text-[#F3F5F8] border border-[#202634] shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col p-3.5 select-none overflow-hidden ${
         isPersian ? 'font-persian' : ''
-      } ${bgPrimary}`}
+      }`}
     >
-      {/* 1. Custom Window Title Bar */}
-      <div className="flex items-center justify-between h-8 mb-1.5 shrink-0">
+      {/* 1. Minimalist Window Header (Single Theme — Language Switch Only) */}
+      <div className="flex items-center justify-between h-7 mb-2 shrink-0">
         <div className="flex items-center gap-2">
-          <OracleLogo size={20} />
-          <span className="font-display font-bold text-sm tracking-tight">{t.appTitle}</span>
-          <span className={`font-mono-code text-[10px] ${textMuted}`}>v1.0.0</span>
+          <OracleLogo size={18} />
+          <span className="font-display font-semibold text-[13.5px] tracking-tight text-[#F3F5F8]">
+            {t.appTitle}
+          </span>
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setIsDarkWindow((v) => !v)}
-            aria-label="Toggle desktop window theme"
-            className={`w-7 h-7 rounded-md flex items-center justify-center text-xs transition-colors ${
-              isDarkWindow ? 'hover:bg-[#171C26] text-slate-400 hover:text-slate-100' : 'hover:bg-slate-200 text-slate-600'
-            }`}
-          >
-            ◐
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsPersian((v) => !v)}
-            aria-label="Toggle English or Persian language"
-            className={`px-2 h-7 rounded-md flex items-center justify-center text-[11px] font-mono-code transition-colors ${
-              isDarkWindow ? 'hover:bg-[#171C26] text-slate-300' : 'hover:bg-slate-200 text-slate-700'
-            }`}
-          >
-            {isPersian ? 'EN' : 'فا'}
-          </button>
-        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsPersian((v) => !v)}
+          aria-label="Toggle English or Persian language"
+          className="px-2 h-6 rounded-md flex items-center justify-center text-[10.5px] font-mono-code text-[#9AA4B5] hover:bg-[#1C222E] hover:text-[#F3F5F8] transition-colors cursor-pointer"
+        >
+          {isPersian ? 'EN' : 'فا'}
+        </button>
       </div>
 
-      {/* 2. Network Adapter & Live DNS Readout */}
-      <div className={`rounded-[10px] border p-2.5 mb-2.5 shrink-0 ${bgSurface}`}>
-        <div className="flex items-center gap-1.5">
+      {/* 2. Unified Network Adapter & Live DNS Strip */}
+      <div className="rounded-[11px] bg-[#151922] border border-[#202634] px-3 py-2 mb-2.5 shrink-0">
+        <div className="flex items-center gap-2">
           <select
             aria-label="Network adapter"
             value={selectedAdapter.id}
             onChange={(e) => setSelectedAdapterId(e.target.value)}
-            className={`flex-1 text-xs rounded-md px-2 py-1.5 border outline-none ${
-              isDarkWindow
-                ? 'bg-[#171C26] border-[#242C3A] text-slate-100'
-                : 'bg-slate-50 border-slate-300 text-slate-900'
-            }`}
+            className="flex-1 bg-transparent text-xs font-medium text-[#F3F5F8] outline-none cursor-pointer truncate"
           >
             {adapters.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} · {a.kind} ({a.ipv4Address})
+              <option key={a.id} value={a.id} className="bg-[#151922] text-[#F3F5F8]">
+                {a.name} · {a.ipv4Address}
               </option>
             ))}
           </select>
@@ -477,156 +476,172 @@ export function OracleDesktopWindow() {
             type="button"
             aria-label="Refresh adapters"
             onClick={() => appendLog('info', `Refreshed adapters (${adapters.length} active)`)}
-            className={`px-2 py-1.5 rounded-md border text-xs transition-colors ${bgSurface} hover:border-cyan-400`}
+            className="w-6 h-6 rounded-md flex items-center justify-center text-[#9AA4B5] hover:bg-[#1C222E] hover:text-[#F3F5F8] transition-colors cursor-pointer shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-800/40">
-          <div>
-            <div className={`text-[10px] ${textMuted}`}>{t.ipv4Dns}</div>
-            <div
+        <div className="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-[#202634]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-[10px] font-semibold text-[#636D80] shrink-0">{t.dnsLabel}</span>
+            <span
               dir="ltr"
               data-testid="live-ipv4-dns"
-              className={`font-mono-code text-[11px] truncate text-start ${accentText}`}
+              className={`font-mono-code text-[11px] truncate ${
+                isConnected ? 'text-emerald-400' : 'text-[#38BDF8]'
+              }`}
             >
               {selectedAdapter.currentIpv4Dns.length > 0
                 ? selectedAdapter.currentIpv4Dns.join(' · ')
                 : 'Auto (DHCP)'}
-            </div>
+            </span>
           </div>
-          <div>
-            <div className={`text-[10px] ${textMuted}`}>{t.ipv6Dns}</div>
-            <div dir="ltr" className={`font-mono-code text-[11px] truncate text-start ${textMuted}`}>
-              {selectedAdapter.currentIpv6Dns[0] ?? 'Auto (DHCP)'}
-            </div>
-          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enableDoh}
+            aria-label="DNS over HTTPS (Win 11)"
+            onClick={() => {
+              const next = !enableDoh;
+              setEnableDoh(next);
+              appendLog('info', next ? 'Windows 11 DoH enabled' : 'DoH disabled');
+            }}
+            className="flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <span className="text-[10px] font-semibold text-[#9AA4B5]">{t.dohShort}</span>
+            <span
+              className={`relative w-7 h-4 rounded-full transition-colors border ${
+                enableDoh
+                  ? 'bg-[#38BDF8]/20 border-[#38BDF8]/70'
+                  : 'bg-[#1C222E] border-[#262E3F]'
+              }`}
+            >
+              <span
+                className={`absolute top-[2px] w-2.5 h-2.5 rounded-full transition-transform ${
+                  enableDoh
+                    ? 'left-[14px] bg-[#38BDF8]'
+                    : 'left-[2px] bg-[#636D80]'
+                }`}
+              />
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* 3. Central Connect Power Button & Status */}
-      <div className="flex items-center gap-3.5 mb-2.5 px-1 shrink-0">
+      {/* 3. Centered Hero Power Control */}
+      <div className="flex flex-col items-center py-1 mb-2.5 shrink-0">
         <button
           type="button"
           data-testid="power-connect-btn"
           aria-label={isConnected ? 'Disconnect DNS' : 'Connect DNS'}
           onClick={handleToggleConnect}
-          className={`relative w-[68px] h-[68px] rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer ${
+          className={`relative w-[74px] h-[74px] rounded-full border-[1.5px] flex items-center justify-center transition-all duration-200 cursor-pointer ${
             isConnected
-              ? 'border-emerald-500 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.28)]'
-              : isDarkWindow
-                ? 'border-[#242C3A] bg-[#12161D] hover:border-cyan-400 shadow-[0_0_16px_rgba(34,211,238,0.12)]'
-                : 'border-slate-300 bg-white hover:border-cyan-600'
+              ? 'border-emerald-400/80 bg-emerald-500/12 shadow-[0_0_30px_rgba(52,211,153,0.22)]'
+              : 'border-[#2A3346] bg-gradient-to-b from-[#1E2534] to-[#12161F] shadow-[0_10px_24px_rgba(0,0,0,0.45)] hover:border-[#38BDF8]/80'
           }`}
         >
           {isConnected && (
-            <span className="absolute inset-0 rounded-full border border-emerald-400 animate-ping opacity-30" />
+            <span className="absolute inset-[-4px] rounded-full border border-emerald-400/35 animate-ping" />
           )}
-          <Power className={`w-6 h-6 ${isConnected ? 'text-emerald-400' : accentText}`} />
+          <Power className={`w-6 h-6 transition-colors ${isConnected ? 'text-emerald-400' : 'text-[#38BDF8]'}`} />
         </button>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`w-2 h-2 rounded-full shrink-0 ${
-                isConnected ? 'bg-emerald-500' : 'bg-slate-500'
-              }`}
-            />
-            <span data-testid="connection-status-text" className="font-mono-code text-[11px] font-semibold truncate">
-              {statusText}
-            </span>
-          </div>
-          <div className="font-display font-bold text-sm truncate mt-0.5">
-            {selectedPreset?.name ?? '—'}
-          </div>
-          <div dir="ltr" className={`font-mono-code text-[11px] truncate text-start ${textMuted}`}>
-            {selectedPreset
-              ? selectedPreset.secondaryIpv4
-                ? `${selectedPreset.primaryIpv4} / ${selectedPreset.secondaryIpv4}`
-                : selectedPreset.primaryIpv4
-              : '—'}
-          </div>
+        <div className="flex items-center gap-1.5 mt-2">
+          {isConnected && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />}
+          <span
+            data-testid="connection-status-text"
+            className={`font-mono-code text-[10px] font-semibold tracking-wider ${
+              isConnected ? 'text-emerald-400' : 'text-[#9AA4B5]'
+            }`}
+          >
+            {statusText}
+          </span>
+        </div>
 
-          <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={enableDoh}
-              onChange={(e) => {
-                setEnableDoh(e.target.checked);
-                appendLog('info', e.target.checked ? 'Windows 11 DoH enabled' : 'DoH disabled');
-              }}
-              className="accent-cyan-400 w-3.5 h-3.5"
-            />
-            <span className={`text-[11px] ${textMuted}`}>{t.dohLabel}</span>
-          </label>
+        <div className="flex items-center gap-1.5 mt-0.5 max-w-full px-3">
+          <span className="font-display font-semibold text-[13.5px] text-[#F3F5F8] truncate">
+            {selectedPreset?.name ?? '—'}
+          </span>
+          <span className="text-[#636D80]" aria-hidden="true">
+            ·
+          </span>
+          <span dir="ltr" className="font-mono-code text-[11.5px] text-[#9AA4B5] shrink-0">
+            {selectedPreset?.primaryIpv4 ?? '—'}
+          </span>
         </div>
       </div>
 
-      {/* 4. Quick Action Bar + Navigation Tabs */}
-      <div className="grid grid-cols-[1.28fr_0.86fr_0.88fr_0.98fr] gap-1.5 mb-2 shrink-0">
-        <button
-          type="button"
-          onClick={handleBenchmarkAll}
-          disabled={isBenchmarking}
-          className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg border text-[10.5px] font-medium whitespace-nowrap transition-colors ${bgSurface} hover:border-cyan-400`}
-        >
-          <Zap className="w-3 h-3 text-cyan-400 shrink-0" />
-          <span>{t.findFastest}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => appendLog('success', 'DNS resolver cache flushed (ipconfig /flushdns)')}
-          className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg border text-[10.5px] font-medium whitespace-nowrap transition-colors ${bgSurface} hover:border-cyan-400`}
-        >
-          <RefreshCw className="w-3 h-3 shrink-0" />
-          <span>{t.flush}</span>
-        </button>
-        <button
-          type="button"
-          onClick={resetAdapterToDhcp}
-          className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg border text-[10.5px] font-medium whitespace-nowrap transition-colors ${bgSurface} hover:border-cyan-400`}
-        >
-          <RotateCcw className="w-3 h-3 shrink-0" />
-          <span>{t.dhcp}</span>
-        </button>
-        <button
-          type="button"
-          onClick={handleVerifyLeak}
-          className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-lg border text-[10.5px] font-medium whitespace-nowrap transition-colors ${bgSurface} hover:border-cyan-400`}
-        >
-          <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
-          <span>{t.verify}</span>
-        </button>
-      </div>
-
-      <div className={`grid grid-cols-3 p-0.5 rounded-lg border mb-2 shrink-0 ${bgSurface}`}>
-        {(
-          [
-            ['dns', t.tabDns],
-            ['profiles', t.tabProfiles],
-            ['settings', t.tabSettings],
-          ] as const
-        ).map(([key, label]) => (
+      {/* 4. Unified Action Toolbar + Minimal Underline Tabs */}
+      <div className="mb-2 shrink-0 space-y-2">
+        <div className="rounded-[9px] bg-[#151922] border border-[#202634] grid grid-cols-4 divide-x divide-[#202634] overflow-hidden">
           <button
-            key={key}
             type="button"
-            onClick={() => setActiveNav(key)}
-            className={`py-1 rounded-md text-xs font-semibold transition-colors ${
-              activeNav === key ? `${bgElevated} ${accentText}` : textMuted
-            }`}
+            onClick={handleBenchmarkAll}
+            disabled={isBenchmarking}
+            className="flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium text-[#9AA4B5] hover:bg-[#1C222E] hover:text-[#F3F5F8] transition-colors whitespace-nowrap cursor-pointer"
           >
-            {label}
+            <Zap className="w-3 h-3 text-[#38BDF8] shrink-0" />
+            <span>{t.findFastest}</span>
           </button>
-        ))}
+          <button
+            type="button"
+            onClick={() => appendLog('success', 'DNS resolver cache flushed (ipconfig /flushdns)')}
+            className="flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium text-[#9AA4B5] hover:bg-[#1C222E] hover:text-[#F3F5F8] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <RefreshCw className="w-3 h-3 shrink-0" />
+            <span>{t.flush}</span>
+          </button>
+          <button
+            type="button"
+            onClick={resetAdapterToDhcp}
+            className="flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium text-[#9AA4B5] hover:bg-[#1C222E] hover:text-[#F3F5F8] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3 shrink-0" />
+            <span>{t.dhcp}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleVerifyLeak}
+            className="flex items-center justify-center gap-1 py-1.5 text-[11px] font-medium text-[#9AA4B5] hover:bg-[#1C222E] hover:text-[#F3F5F8] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
+            <span>{t.verify}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 border-b border-[#202634]">
+          {(
+            [
+              ['dns', t.tabDns],
+              ['profiles', t.tabProfiles],
+              ['settings', t.tabSettings],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setActiveNav(key)}
+              className={`py-1.5 text-[11.5px] font-semibold border-b-2 -mb-[1px] transition-colors cursor-pointer ${
+                activeNav === key
+                  ? 'border-[#38BDF8] text-[#F3F5F8]'
+                  : 'border-transparent text-[#636D80] hover:text-[#9AA4B5]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* 5. Main Tab Viewport */}
       <div className="flex-1 min-h-0 flex flex-col mb-2 overflow-hidden">
         {activeNav === 'dns' && (
           <>
-            <div className="flex items-center gap-1 mb-1.5 shrink-0">
-              <div className="flex items-center gap-1 flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1.5 shrink-0">
+              <div className="flex items-center gap-0.5 min-w-0">
                 {(
                   [
                     ['all', t.all],
@@ -639,36 +654,36 @@ export function OracleDesktopWindow() {
                     key={cat}
                     type="button"
                     onClick={() => setFilterCat(cat)}
-                    className={`px-2 py-1 rounded-md text-[10.5px] font-medium whitespace-nowrap border transition-colors ${
+                    className={`px-2 py-1 rounded-md text-[10.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       filterCat === cat
-                        ? 'border-cyan-400/70 text-cyan-400 bg-cyan-400/10'
-                        : `${bgSurface} ${textMuted}`
+                        ? 'bg-[#1C222E] text-[#38BDF8]'
+                        : 'text-[#636D80] hover:text-[#9AA4B5]'
                     }`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.searchPlaceholder}
-                aria-label="Filter DNS presets"
-                className={`w-20 text-[11px] px-2 py-1 rounded-md border outline-none ${
-                  isDarkWindow
-                    ? 'bg-[#12161D] border-[#242C3A] text-slate-100'
-                    : 'bg-white border-slate-300 text-slate-900'
-                }`}
-              />
+
+              <div className="relative w-[108px] shrink-0">
+                <Search className="w-3 h-3 text-[#636D80] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  aria-label="Filter DNS presets"
+                  className="w-full pl-6 pr-2 py-1 rounded-md bg-[#151922] border border-[#202634] text-[10.5px] text-[#F3F5F8] placeholder:text-[#636D80] outline-none focus:border-[#38BDF8]/70"
+                />
+              </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-1.5 pr-0.5">
+            <div className="flex-1 overflow-y-auto scrollbar-hidden rounded-[11px] bg-[#151922] border border-[#202634] divide-y divide-[#1D2330]">
               {filteredPresets.map((preset) => {
                 const isSelected = preset.id === selectedPreset?.id;
                 const latencyColor =
                   preset.latencyMs === null
-                    ? textMuted
+                    ? 'text-[#636D80]'
                     : preset.latencyMs <= 30
                       ? 'text-emerald-400'
                       : preset.latencyMs <= 60
@@ -678,28 +693,22 @@ export function OracleDesktopWindow() {
                 return (
                   <div
                     key={preset.id}
-                    className={`flex items-center gap-2.5 p-2 rounded-lg border transition-colors ${
-                      isSelected
-                        ? isDarkWindow
-                          ? 'bg-[#171C26] border-cyan-400'
-                          : 'bg-cyan-50/70 border-cyan-600'
-                        : `${bgSurface} hover:border-slate-500`
+                    className={`flex items-center gap-2.5 px-3 py-2 transition-colors ${
+                      isSelected ? 'bg-[#1C2332]' : 'hover:bg-[#191F2B]'
                     }`}
                   >
                     <button
                       type="button"
-                      onClick={() => setSelectedPresetId(preset.id)}
+                      onClick={() => selectPreset(preset.id)}
                       className="flex items-center gap-2.5 flex-1 min-w-0 text-start cursor-pointer"
                     >
                       <span
-                        className="w-7 h-7 rounded-md border flex items-center justify-center font-mono-code text-[10px] font-bold shrink-0"
-                        style={{ borderColor: preset.accentHex, color: preset.accentHex }}
-                      >
-                        {preset.badgeText}
-                      </span>
+                        className="w-[3px] h-5 rounded-full shrink-0"
+                        style={{ backgroundColor: preset.accentHex }}
+                      />
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold truncate">{preset.name}</div>
-                        <div dir="ltr" className={`font-mono-code text-[10.5px] truncate text-start ${textMuted}`}>
+                        <div className="text-[12px] font-semibold text-[#F3F5F8] truncate">{preset.name}</div>
+                        <div dir="ltr" className="font-mono-code text-[10.5px] truncate text-start text-[#636D80]">
                           {preset.secondaryIpv4
                             ? `${preset.primaryIpv4} / ${preset.secondaryIpv4}`
                             : preset.primaryIpv4}
@@ -711,7 +720,7 @@ export function OracleDesktopWindow() {
                       type="button"
                       dir="ltr"
                       onClick={() => handlePingSingle(preset)}
-                      className={`font-mono-code text-[10.5px] font-semibold px-1.5 py-0.5 rounded hover:bg-slate-700/30 ${latencyColor}`}
+                      className={`font-mono-code text-[10.5px] font-semibold px-1.5 py-0.5 rounded hover:bg-[#232B3D] cursor-pointer ${latencyColor}`}
                       title="Ping DNS server"
                     >
                       {preset.latencyMs !== null ? `${preset.latencyMs} ms` : '--'}
@@ -725,11 +734,9 @@ export function OracleDesktopWindow() {
                           prev.map((p) => (p.id === preset.id ? { ...p, isFavorite: !p.isFavorite } : p))
                         )
                       }
-                      className="p-0.5 text-slate-500 hover:text-amber-400"
+                      className="p-0.5 text-[#636D80] hover:text-amber-400 cursor-pointer"
                     >
-                      <Star
-                        className={`w-3.5 h-3.5 ${preset.isFavorite ? 'fill-amber-400 text-amber-400' : ''}`}
-                      />
+                      <Star className={`w-3.5 h-3.5 ${preset.isFavorite ? 'fill-amber-400 text-amber-400' : ''}`} />
                     </button>
                   </div>
                 );
@@ -744,15 +751,15 @@ export function OracleDesktopWindow() {
               <button
                 type="button"
                 onClick={openAddProfile}
-                className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border text-[11px] font-medium ${bgSurface} hover:border-cyan-400`}
+                className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-[#202634] bg-[#151922] text-[11px] font-medium text-[#F3F5F8] hover:border-[#38BDF8] cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-cyan-400" />
+                <Plus className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>{t.addProfile}</span>
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border text-[11px] font-medium ${bgSurface} hover:border-cyan-400`}
+                className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-[#202634] bg-[#151922] text-[11px] font-medium text-[#9AA4B5] hover:border-[#38BDF8] hover:text-[#F3F5F8] cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>{t.importJson}</span>
@@ -760,48 +767,39 @@ export function OracleDesktopWindow() {
               <button
                 type="button"
                 onClick={handleExportJson}
-                className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border text-[11px] font-medium ${bgSurface} hover:border-cyan-400`}
+                className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-[#202634] bg-[#151922] text-[11px] font-medium text-[#9AA4B5] hover:border-[#38BDF8] hover:text-[#F3F5F8] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t.exportJson}</span>
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".json"
-                onChange={handleImportJson}
-                className="hidden"
-              />
+              <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportJson} className="hidden" />
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-1.5">
+            <div className="flex-1 overflow-y-auto scrollbar-hidden rounded-[11px] bg-[#151922] border border-[#202634] divide-y divide-[#1D2330]">
               {customProfiles.length === 0 ? (
-                <div className={`h-full rounded-lg border border-dashed flex flex-col items-center justify-center p-4 text-center ${bgSurface}`}>
-                  <p className={`text-xs ${textMuted}`}>No custom profiles saved yet.</p>
+                <div className="h-full flex flex-col items-center justify-center p-4 text-center">
+                  <p className="text-xs text-[#636D80]">No custom profiles saved yet.</p>
                   <button
                     type="button"
                     onClick={openAddProfile}
-                    className="mt-2 px-3 py-1.5 rounded-md bg-cyan-500/15 text-cyan-400 text-xs font-medium hover:bg-cyan-500/25"
+                    className="mt-2.5 px-3 py-1.5 rounded-md bg-[#38BDF8]/15 text-[#38BDF8] text-xs font-semibold hover:bg-[#38BDF8]/25 cursor-pointer"
                   >
                     + Create Custom Profile
                   </button>
                 </div>
               ) : (
                 customProfiles.map((profile) => (
-                  <div
-                    key={profile.id}
-                    className={`flex items-center justify-between p-2.5 rounded-lg border ${bgSurface}`}
-                  >
+                  <div key={profile.id} className="flex items-center justify-between px-3 py-2.5">
                     <button
                       type="button"
                       onClick={() => {
-                        setSelectedPresetId(profile.id);
+                        selectPreset(profile.id);
                         setActiveNav('dns');
                       }}
-                      className="text-start min-w-0 flex-1"
+                      className="text-start min-w-0 flex-1 cursor-pointer"
                     >
-                      <div className="text-xs font-semibold truncate">{profile.name}</div>
-                      <div className={`font-mono-code text-[11px] ${accentText}`}>
+                      <div className="text-xs font-semibold text-[#F3F5F8] truncate">{profile.name}</div>
+                      <div dir="ltr" className="font-mono-code text-[10.5px] text-[#38BDF8] text-start">
                         {profile.primaryIpv4}
                         {profile.secondaryIpv4 ? ` / ${profile.secondaryIpv4}` : ''}
                       </div>
@@ -811,7 +809,7 @@ export function OracleDesktopWindow() {
                         type="button"
                         aria-label={`Edit ${profile.name}`}
                         onClick={() => openEditProfile(profile)}
-                        className="p-1.5 rounded hover:bg-slate-700/30 text-slate-400 hover:text-cyan-400"
+                        className="p-1.5 rounded hover:bg-[#1C222E] text-[#9AA4B5] hover:text-[#38BDF8] cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -819,7 +817,7 @@ export function OracleDesktopWindow() {
                         type="button"
                         aria-label={`Delete ${profile.name}`}
                         onClick={() => handleDeleteProfile(profile)}
-                        className="p-1.5 rounded hover:bg-slate-700/30 text-slate-400 hover:text-rose-400"
+                        className="p-1.5 rounded hover:bg-[#1C222E] text-[#9AA4B5] hover:text-rose-400 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -832,40 +830,57 @@ export function OracleDesktopWindow() {
         )}
 
         {activeNav === 'settings' && (
-          <div className="flex-1 overflow-y-auto space-y-2">
-            <div className={`rounded-lg border p-2.5 space-y-2 text-xs ${bgSurface}`}>
+          <div className="flex-1 overflow-y-auto scrollbar-hidden space-y-2.5">
+            <div className="rounded-[11px] bg-[#151922] border border-[#202634] divide-y divide-[#1D2330] px-3">
               {[
                 [t.startWin, startWithWindows, setStartWithWindows],
                 [t.startMin, startMinimized, setStartMinimized],
                 [t.autoApply, autoApplyLast, setAutoApplyLast],
                 [t.autoUpdate, autoUpdate, setAutoUpdate],
-                [t.darkTheme, isDarkWindow, setIsDarkWindow],
                 [t.persianLang, isPersian, setIsPersian],
-              ].map(([label, val, setter]) => (
-                <label key={String(label)} className="flex items-center justify-between cursor-pointer">
-                  <span>{String(label)}</span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(val)}
-                    onChange={(e) => (setter as (v: boolean) => void)(e.target.checked)}
-                    className="accent-cyan-400 w-3.5 h-3.5"
-                  />
-                </label>
-              ))}
+              ].map(([label, val, setter]) => {
+                const enabled = Boolean(val);
+                return (
+                  <button
+                    key={String(label)}
+                    type="button"
+                    role="switch"
+                    aria-checked={enabled}
+                    onClick={() => (setter as (v: boolean) => void)(!enabled)}
+                    className="w-full flex items-center justify-between py-2.5 text-xs text-start cursor-pointer"
+                  >
+                    <span className="text-[#F3F5F8]">{String(label)}</span>
+                    <span
+                      dir="ltr"
+                      className={`relative w-8 h-[18px] rounded-full transition-colors border shrink-0 ${
+                        enabled
+                          ? 'bg-[#38BDF8]/20 border-[#38BDF8]/70'
+                          : 'bg-[#1C222E] border-[#262E3F]'
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-[2px] w-3 h-3 rounded-full transition-all ${
+                          enabled ? 'left-[16px] bg-[#38BDF8]' : 'left-[2px] bg-[#636D80]'
+                        }`}
+                      />
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 onClick={handleRestoreBackup}
-                className={`py-2 px-2 rounded-lg border text-[11px] font-medium ${bgSurface} hover:border-cyan-400`}
+                className="py-2 px-2 rounded-lg border border-[#202634] bg-[#151922] text-[11px] font-medium text-[#F3F5F8] hover:border-[#38BDF8] cursor-pointer"
               >
                 {t.restoreBackup}
               </button>
               <button
                 type="button"
                 onClick={() => appendLog('success', 'Oracle v1.0.0 is up to date (GitHub Releases)')}
-                className={`py-2 px-2 rounded-lg border text-[11px] font-medium ${bgSurface} hover:border-cyan-400`}
+                className="py-2 px-2 rounded-lg border border-[#202634] bg-[#151922] text-[11px] font-medium text-[#F3F5F8] hover:border-[#38BDF8] cursor-pointer"
               >
                 {t.checkUpdates}
               </button>
@@ -874,14 +889,14 @@ export function OracleDesktopWindow() {
         )}
       </div>
 
-      {/* 6. Mini Terminal Log Panel */}
-      <div className="h-[92px] rounded-[9px] bg-[#07090C] border border-[#242C3A] p-2 flex flex-col shrink-0">
+      {/* 6. Sleek Inset Activity Dock */}
+      <div className="h-[80px] rounded-[10px] bg-[#0A0C10] border border-[#1E2432] px-3 py-2 flex flex-col shrink-0">
         <div className="flex items-center justify-between mb-1">
-          <span className="font-mono-code text-[9.5px] font-bold text-slate-500">{t.terminalTitle}</span>
+          <span className="text-[10px] font-semibold text-[#636D80]">{t.activityTitle}</span>
           <button
             type="button"
             onClick={handleCopyLogs}
-            className="flex items-center gap-1 text-[10px] text-cyan-400 hover:text-cyan-300"
+            className="flex items-center gap-1 text-[10px] font-semibold text-[#38BDF8] hover:text-sky-300 cursor-pointer"
           >
             {copiedLogs ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
             <span>{t.copyLogs}</span>
@@ -891,7 +906,7 @@ export function OracleDesktopWindow() {
           ref={terminalScrollRef}
           dir="ltr"
           data-testid="terminal-log-panel"
-          className="flex-1 overflow-y-auto font-mono-code text-[10px] space-y-0.5"
+          className="flex-1 overflow-y-auto scrollbar-hidden font-mono-code text-[9.5px] leading-[15px]"
         >
           {logs.map((entry) => {
             const color =
@@ -901,7 +916,7 @@ export function OracleDesktopWindow() {
                   ? 'text-amber-400'
                   : entry.level === 'error'
                     ? 'text-rose-400'
-                    : 'text-slate-400';
+                    : 'text-[#9AA4B5]';
             const glyph =
               entry.level === 'success' ? '✔' : entry.level === 'warning' ? '!' : entry.level === 'error' ? '✖' : '•';
             return (
@@ -915,79 +930,79 @@ export function OracleDesktopWindow() {
 
       {/* Custom Profile Modal Overlay */}
       {showEditor && (
-        <div className="absolute inset-0 bg-black/70 flex items-center justify-center p-4 z-20">
-          <div className={`w-full rounded-xl border p-4 space-y-2.5 ${bgPrimary}`}>
-            <div className="font-display font-bold text-sm">
+        <div className="absolute inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-20">
+          <div className="w-full rounded-xl bg-[#0E1015] border border-[#202634] p-4 space-y-2.5 shadow-2xl">
+            <div className="font-display font-semibold text-sm text-[#F3F5F8]">
               {editingId ? 'Edit Custom Profile' : 'New Custom DNS Profile'}
             </div>
             <div>
-              <label className={`block text-[11px] mb-0.5 ${textMuted}`}>Profile Name *</label>
+              <label className="block text-[11px] mb-0.5 text-[#9AA4B5]">Profile Name *</label>
               <input
                 type="text"
                 aria-label="Profile Name"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="e.g., Office Resolver"
-                className={`w-full px-2.5 py-1.5 rounded-md border text-xs outline-none ${bgSurface}`}
+                className="w-full px-2.5 py-1.5 rounded-md border border-[#202634] bg-[#151922] text-xs text-[#F3F5F8] outline-none focus:border-[#38BDF8]"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={`block text-[11px] mb-0.5 ${textMuted}`}>Primary IPv4 *</label>
+                <label className="block text-[11px] mb-0.5 text-[#9AA4B5]">Primary IPv4 *</label>
                 <input
                   type="text"
                   aria-label="Primary IPv4"
                   value={formPrimary4}
                   onChange={(e) => setFormPrimary4(e.target.value)}
                   placeholder="1.1.1.1"
-                  className={`w-full px-2.5 py-1.5 rounded-md border text-xs font-mono-code outline-none ${bgSurface}`}
+                  className="w-full px-2.5 py-1.5 rounded-md border border-[#202634] bg-[#151922] text-xs text-[#F3F5F8] font-mono-code outline-none focus:border-[#38BDF8]"
                 />
               </div>
               <div>
-                <label className={`block text-[11px] mb-0.5 ${textMuted}`}>Secondary IPv4</label>
+                <label className="block text-[11px] mb-0.5 text-[#9AA4B5]">Secondary IPv4</label>
                 <input
                   type="text"
                   aria-label="Secondary IPv4"
                   value={formSecondary4}
                   onChange={(e) => setFormSecondary4(e.target.value)}
                   placeholder="1.0.0.1"
-                  className={`w-full px-2.5 py-1.5 rounded-md border text-xs font-mono-code outline-none ${bgSurface}`}
+                  className="w-full px-2.5 py-1.5 rounded-md border border-[#202634] bg-[#151922] text-xs text-[#F3F5F8] font-mono-code outline-none focus:border-[#38BDF8]"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={`block text-[11px] mb-0.5 ${textMuted}`}>Primary IPv6</label>
+                <label className="block text-[11px] mb-0.5 text-[#9AA4B5]">Primary IPv6</label>
                 <input
                   type="text"
                   aria-label="Primary IPv6"
                   value={formPrimary6}
                   onChange={(e) => setFormPrimary6(e.target.value)}
                   placeholder="2606:4700::1111"
-                  className={`w-full px-2.5 py-1.5 rounded-md border text-xs font-mono-code outline-none ${bgSurface}`}
+                  className="w-full px-2.5 py-1.5 rounded-md border border-[#202634] bg-[#151922] text-xs text-[#F3F5F8] font-mono-code outline-none focus:border-[#38BDF8]"
                 />
               </div>
               <div>
-                <label className={`block text-[11px] mb-0.5 ${textMuted}`}>Secondary IPv6</label>
+                <label className="block text-[11px] mb-0.5 text-[#9AA4B5]">Secondary IPv6</label>
                 <input
                   type="text"
                   aria-label="Secondary IPv6"
                   value={formSecondary6}
                   onChange={(e) => setFormSecondary6(e.target.value)}
                   placeholder="2606:4700::1001"
-                  className={`w-full px-2.5 py-1.5 rounded-md border text-xs font-mono-code outline-none ${bgSurface}`}
+                  className="w-full px-2.5 py-1.5 rounded-md border border-[#202634] bg-[#151922] text-xs text-[#F3F5F8] font-mono-code outline-none focus:border-[#38BDF8]"
                 />
               </div>
             </div>
             <div>
-              <label className={`block text-[11px] mb-0.5 ${textMuted}`}>DoH HTTPS URL (Optional)</label>
+              <label className="block text-[11px] mb-0.5 text-[#9AA4B5]">DoH HTTPS URL (Optional)</label>
               <input
                 type="text"
                 aria-label="DoH HTTPS URL"
                 value={formDoh}
                 onChange={(e) => setFormDoh(e.target.value)}
                 placeholder="https://dns.google/dns-query"
-                className={`w-full px-2.5 py-1.5 rounded-md border text-xs font-mono-code outline-none ${bgSurface}`}
+                className="w-full px-2.5 py-1.5 rounded-md border border-[#202634] bg-[#151922] text-xs text-[#F3F5F8] font-mono-code outline-none focus:border-[#38BDF8]"
               />
             </div>
 
@@ -1001,14 +1016,14 @@ export function OracleDesktopWindow() {
               <button
                 type="button"
                 onClick={() => setShowEditor(false)}
-                className={`py-1.5 rounded-md border text-xs ${bgSurface}`}
+                className="py-1.5 rounded-md border border-[#202634] bg-[#151922] text-xs text-[#9AA4B5] hover:text-[#F3F5F8] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveProfile}
-                className="py-1.5 rounded-md bg-cyan-400 text-[#0B0D10] font-semibold text-xs hover:bg-cyan-300"
+                className="py-1.5 rounded-md bg-[#38BDF8] text-[#090B0F] font-semibold text-xs hover:bg-sky-300 cursor-pointer"
               >
                 Save Profile
               </button>

@@ -3,7 +3,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_AppTitle">Oracle</sys:String>
     <sys:String x:Key="Str_Subtitle">Windows DNS Changer</sys:String>
-    <sys:String x:Key="Str_TabDns">DNS</sys:String>
+    <sys:String x:Key="Str_TabDns">DNS Servers</sys:String>
     <sys:String x:Key="Str_TabCustom">Profiles</sys:String>
     <sys:String x:Key="Str_TabSettings">Settings</sys:String>
     <sys:String x:Key="Str_AdapterLabel">Network Adapter</sys:String>
@@ -13,26 +13,25 @@
     <sys:String x:Key="Str_StatusConnected">CONNECTED</sys:String>
     <sys:String x:Key="Str_StatusDhcp">AUTOMATIC (DHCP)</sys:String>
     <sys:String x:Key="Str_StatusCustom">CUSTOM ACTIVE</sys:String>
-    <sys:String x:Key="Str_CurrentDns">Active DNS (IPv4 / IPv6)</sys:String>
-    <sys:String x:Key="Str_FindFastest">Find Fastest</sys:String>
+    <sys:String x:Key="Str_CurrentDns">Active DNS</sys:String>
+    <sys:String x:Key="Str_FindFastest">Fastest</sys:String>
     <sys:String x:Key="Str_FlushDns">Flush</sys:String>
     <sys:String x:Key="Str_ResetDhcp">DHCP</sys:String>
     <sys:String x:Key="Str_VerifyLeak">Verify</sys:String>
-    <sys:String x:Key="Str_EnableDoh">DNS over HTTPS (Win 11)</sys:String>
+    <sys:String x:Key="Str_EnableDoh">DoH (Win 11)</sys:String>
     <sys:String x:Key="Str_CategoryAll">All</sys:String>
     <sys:String x:Key="Str_CategoryGlobal">Global</sys:String>
-    <sys:String x:Key="Str_CategoryIran">Iran-Friendly</sys:String>
-    <sys:String x:Key="Str_CategoryFavorites">Favorites</sys:String>
-    <sys:String x:Key="Str_AddProfile">+ Add Custom Profile</sys:String>
-    <sys:String x:Key="Str_ImportJson">Import JSON</sys:String>
-    <sys:String x:Key="Str_ExportJson">Export JSON</sys:String>
-    <sys:String x:Key="Str_RestoreBackup">Restore Original Backup</sys:String>
-    <sys:String x:Key="Str_CopyLogs">Copy Logs</sys:String>
+    <sys:String x:Key="Str_CategoryIran">Iran</sys:String>
+    <sys:String x:Key="Str_CategoryFavorites">Saved</sys:String>
+    <sys:String x:Key="Str_AddProfile">+ Add Profile</sys:String>
+    <sys:String x:Key="Str_ImportJson">Import</sys:String>
+    <sys:String x:Key="Str_ExportJson">Export</sys:String>
+    <sys:String x:Key="Str_RestoreBackup">Restore Backup</sys:String>
+    <sys:String x:Key="Str_CopyLogs">Copy</sys:String>
     <sys:String x:Key="Str_StartWithWindows">Start with Windows</sys:String>
     <sys:String x:Key="Str_StartMinimized">Start minimized to tray</sys:String>
     <sys:String x:Key="Str_AutoApply">Auto-apply last DNS on launch</sys:String>
     <sys:String x:Key="Str_AutoUpdate">Check GitHub Releases on launch</sys:String>
-    <sys:String x:Key="Str_ThemeLabel">Theme</sys:String>
-    <sys:String x:Key="Str_LanguageLabel">Language</sys:String>
-    <sys:String x:Key="Str_CheckUpdatesNow">Check for Updates</sys:String>
+    <sys:String x:Key="Str_LanguageLabel">Persian RTL (فارسی)</sys:String>
+    <sys:String x:Key="Str_CheckUpdatesNow">Check Updates</sys:String>
 </ResourceDictionary>

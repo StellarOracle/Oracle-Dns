@@ -14,7 +14,6 @@ public sealed class SettingsSerializationTests : IDisposable
         var service = new SettingsService(_tempDir);
         var original = new AppSettings
         {
-            Theme = AppThemeMode.Light,
             Language = AppLanguage.Persian,
             EnableDoh = true,
             AutoApplyLastDns = true,
@@ -33,7 +32,6 @@ public sealed class SettingsSerializationTests : IDisposable
         await service.SaveSettingsAsync(original);
         var loaded = await service.LoadSettingsAsync();
 
-        Assert.Equal(AppThemeMode.Light, loaded.Theme);
         Assert.Equal(AppLanguage.Persian, loaded.Language);
         Assert.True(loaded.EnableDoh);
         Assert.Single(loaded.CustomProfiles);

@@ -69,9 +69,6 @@ public partial class MainViewModel : ObservableObject
     private string _searchQuery = string.Empty;
 
     [ObservableProperty]
-    private bool _isDarkTheme = true;
-
-    [ObservableProperty]
     private bool _isPersianLanguage;
 
     [ObservableProperty]
@@ -101,7 +98,6 @@ public partial class MainViewModel : ObservableObject
     public bool IsWindows11 => _dnsService.IsWindows11OrNewer();
     public string AppVersion => "1.0.0";
 
-    public event EventHandler<bool>? ThemeChanged;
     public event EventHandler<bool>? LanguageChanged;
 
     public MainViewModel(
@@ -138,7 +134,6 @@ public partial class MainViewModel : ObservableObject
         try
         {
             _settings = await _settingsService.LoadSettingsAsync();
-            IsDarkTheme = _settings.Theme == AppThemeMode.Dark;
             IsPersianLanguage = _settings.Language == AppLanguage.Persian;
             EnableDoh = _settings.EnableDoh;
             StartWithWindows = _settings.StartWithWindows;
@@ -146,7 +141,6 @@ public partial class MainViewModel : ObservableObject
             AutoApplyLastDns = _settings.AutoApplyLastDns;
             CheckUpdatesOnLaunch = _settings.CheckForUpdatesOnLaunch;
 
-            ThemeChanged?.Invoke(this, IsDarkTheme);
             LanguageChanged?.Invoke(this, IsPersianLanguage);
 
             RebuildPresetCatalog();
@@ -262,14 +256,6 @@ public partial class MainViewModel : ObservableObject
             _settings.LastPresetId = value.Id;
             _ = _settingsService.SaveSettingsAsync(_settings);
         }
-    }
-
-    partial void OnIsDarkThemeChanged(bool value)
-    {
-        ThemeChanged?.Invoke(this, value);
-        if (_isInitializing) return;
-        _settings.Theme = value ? AppThemeMode.Dark : AppThemeMode.Light;
-        _ = _settingsService.SaveSettingsAsync(_settings);
     }
 
     partial void OnIsPersianLanguageChanged(bool value)

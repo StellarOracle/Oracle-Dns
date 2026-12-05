@@ -10,11 +10,11 @@
         Background="Transparent"
         WindowStartupLocation="CenterOwner"
         FontFamily="{StaticResource UiFont}">
-    <Border CornerRadius="12"
+    <Border CornerRadius="14"
             Background="{DynamicResource BgPrimaryBrush}"
-            BorderBrush="{DynamicResource AccentBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="1"
-            Padding="16">
+            Padding="18">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

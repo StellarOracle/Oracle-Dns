@@ -45,7 +45,6 @@ public partial class App : System.Windows.Application
             updateService,
             logService);
 
-        _mainViewModel.ThemeChanged += (_, isDark) => ApplyTheme(isDark);
         _mainViewModel.LanguageChanged += (_, isPersian) => ApplyLanguage(isPersian);
 
         _mainWindow = new MainWindow(_mainViewModel, () => _isExiting);
@@ -86,14 +85,6 @@ public partial class App : System.Windows.Application
         _trayService?.Dispose();
         _mainWindow?.Close();
         Shutdown(0);
-    }
-
-    private void ApplyTheme(bool isDark)
-    {
-        var themeUri = new Uri(
-            isDark ? "Resources/Themes/DarkTheme.xaml" : "Resources/Themes/LightTheme.xaml",
-            UriKind.Relative);
-        ReplaceMergedDictionary(0, themeUri);
     }
 
     private void ApplyLanguage(bool isPersian)

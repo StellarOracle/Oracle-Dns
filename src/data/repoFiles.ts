@@ -26,7 +26,6 @@ import updateServiceCs from '../../OracleDns/src/OracleDns/Services/UpdateServic
 import logServiceCs from '../../OracleDns/src/OracleDns/Services/LogService.cs?raw';
 import convertersCs from '../../OracleDns/src/OracleDns/Converters/ValueConverters.cs?raw';
 import darkThemeXaml from '../../OracleDns/src/OracleDns/Resources/Themes/DarkTheme.xaml?raw';
-import lightThemeXaml from '../../OracleDns/src/OracleDns/Resources/Themes/LightTheme.xaml?raw';
 import stringsEnXaml from '../../OracleDns/src/OracleDns/Resources/Localization/Strings.en.xaml?raw';
 import stringsFaXaml from '../../OracleDns/src/OracleDns/Resources/Localization/Strings.fa.xaml?raw';
 import logoSvg from '../../OracleDns/src/OracleDns/Assets/oracle-logo.svg?raw';
@@ -80,7 +79,6 @@ export const REPO_FILES: RepoFileEntry[] = [
   { path: 'src/OracleDns/Services/LogService.cs', group: 'Services', language: 'csharp', content: logServiceCs },
   { path: 'src/OracleDns/Converters/ValueConverters.cs', group: 'Resources & Assets', language: 'csharp', content: convertersCs },
   { path: 'src/OracleDns/Resources/Themes/DarkTheme.xaml', group: 'Resources & Assets', language: 'xml', content: darkThemeXaml },
-  { path: 'src/OracleDns/Resources/Themes/LightTheme.xaml', group: 'Resources & Assets', language: 'xml', content: lightThemeXaml },
   { path: 'src/OracleDns/Resources/Localization/Strings.en.xaml', group: 'Resources & Assets', language: 'xml', content: stringsEnXaml },
   { path: 'src/OracleDns/Resources/Localization/Strings.fa.xaml', group: 'Resources & Assets', language: 'xml', content: stringsFaXaml },
   { path: 'src/OracleDns/Assets/oracle-logo.svg', group: 'Resources & Assets', language: 'xml', content: logoSvg },

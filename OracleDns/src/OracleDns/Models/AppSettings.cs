@@ -1,11 +1,5 @@
 namespace OracleDns.Models;
 
-public enum AppThemeMode
-{
-    Dark,
-    Light
-}
-
 public enum AppLanguage
 {
     English,
@@ -17,7 +11,6 @@ public enum AppLanguage
 /// </summary>
 public sealed class AppSettings
 {
-    public AppThemeMode Theme { get; set; } = AppThemeMode.Dark;
     public AppLanguage Language { get; set; } = AppLanguage.English;
     public bool StartWithWindows { get; set; }
     public bool StartMinimized { get; set; }

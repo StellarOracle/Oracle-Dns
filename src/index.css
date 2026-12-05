@@ -18,4 +18,13 @@
   .font-persian {
     font-family: "Vazirmatn", "DM Sans", system-ui, sans-serif;
   }
+
+  .scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
 }
