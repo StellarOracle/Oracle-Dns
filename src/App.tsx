@@ -16,7 +16,7 @@ export default function App() {
   const handleDownloadZip = () => {
     const zipBytes = buildZipBytes(
       REPO_FILES.map((file) => ({
-        path: `OracleDns/${file.path}`,
+        path: file.path,
         content: file.content,
       }))
     );
