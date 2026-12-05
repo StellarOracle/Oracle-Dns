@@ -133,10 +133,10 @@ public sealed class UpdateService : IUpdateService
             if (!info.Exists || info.Length < 1024)
                 throw new InvalidDataException("Downloaded update file is incomplete or invalid.");
 
-            Span<byte> header = stackalloc byte[2];
+            var header = new byte[2];
             using (var checkStream = File.OpenRead(partPath))
             {
-                if (checkStream.Read(header) < 2 || header[0] != 0x4D || header[1] != 0x5A)
+                if (checkStream.Read(header, 0, header.Length) < 2 || header[0] != 0x4D || header[1] != 0x5A)
                     throw new InvalidDataException("Downloaded file is not a valid Windows executable.");
             }
 
