@@ -1,28 +1,34 @@
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Download } from 'lucide-react';
 import { OracleDesktopWindow } from './components/OracleDesktopWindow';
 import { SourceExplorer } from './components/SourceExplorer';
 import { BuildGuide } from './components/BuildGuide';
 import { BUILT_IN_PRESETS } from './utils/dnsLogic';
+import { buildZipBytes } from './utils/zipBuilder';
 import { REPO_FILES } from './data/repoFiles';
 
 type ViewMode = 'preview' | 'source' | 'build';
 
-const PUBLISH_CMD =
-  'dotnet publish src/OracleDns/OracleDns.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -p:TrimMode=partial -o publish/win-x64';
-
 export default function App() {
   const [view, setView] = useState<ViewMode>('preview');
-  const [copiedCmd, setCopiedCmd] = useState(false);
+  const [downloadedZip, setDownloadedZip] = useState(false);
 
-  const handleCopyPublish = async () => {
-    try {
-      await navigator.clipboard.writeText(PUBLISH_CMD);
-    } catch {
-      // Ignore clipboard failure in restricted contexts
-    }
-    setCopiedCmd(true);
-    window.setTimeout(() => setCopiedCmd(false), 1500);
+  const handleDownloadZip = () => {
+    const zipBytes = buildZipBytes(
+      REPO_FILES.map((file) => ({
+        path: `OracleDns/${file.path}`,
+        content: file.content,
+      }))
+    );
+    const blob = new Blob([zipBytes.buffer as ArrayBuffer], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'OracleDns-Project.zip';
+    a.click();
+    URL.revokeObjectURL(url);
+    setDownloadedZip(true);
+    window.setTimeout(() => setDownloadedZip(false), 1800);
   };
 
   return (
@@ -66,11 +72,11 @@ export default function App() {
 
           <button
             type="button"
-            onClick={handleCopyPublish}
+            onClick={handleDownloadZip}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-400 text-[#0B0D10] text-xs font-semibold hover:bg-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {copiedCmd ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedCmd ? 'Copied Command' : 'Copy Publish Cmd'}</span>
+            {downloadedZip ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+            <span>{downloadedZip ? 'ZIP Downloaded' : 'Download Project ZIP'}</span>
           </button>
         </div>
       </header>

@@ -5,9 +5,9 @@ const PUBLISH_CMD = `dotnet publish src/OracleDns/OracleDns.csproj -c Release -r
 
 const STEPS = [
   {
-    title: '1. Prerequisites on Windows 10/11',
-    body: 'Install the .NET 8 SDK (8.0.x) and optionally Inno Setup 6 if building a traditional installer alongside the single-file portable executable.',
-    code: 'winget install Microsoft.DotNet.SDK.8',
+    title: '1. One-Click Build on Windows 10/11',
+    body: 'Download the project ZIP, extract it, and run build-and-install.ps1 in PowerShell. It installs .NET 8 & Inno Setup if missing and generates both Oracle.exe and the Setup installer.',
+    code: 'powershell -ExecutionPolicy Bypass -File .\\build-and-install.ps1',
   },
   {
     title: '2. Run xUnit Verification Tests',
@@ -20,8 +20,8 @@ const STEPS = [
     code: PUBLISH_CMD,
   },
   {
-    title: '4. Automated GitHub Releases',
-    body: 'Push a semantic tag (e.g. v1.0.0) to trigger .github/workflows/release.yml and attach Oracle.exe automatically.',
+    title: '4. Automated GitHub Releases (EXE + Setup Installer)',
+    body: 'Push a semantic tag (e.g. v1.0.0) to trigger .github/workflows/release.yml and attach both Oracle.exe and OracleDns-Setup-1.0.0-win-x64.exe automatically.',
     code: 'git tag v1.0.0 && git push origin v1.0.0',
   },
 ];

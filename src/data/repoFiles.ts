@@ -37,6 +37,7 @@ import catalogTestsCs from '../../OracleDns/src/OracleDns.Tests/PresetCatalogTes
 import settingsTestsCs from '../../OracleDns/src/OracleDns.Tests/SettingsSerializationTests.cs?raw';
 import workflowYml from '../../OracleDns/.github/workflows/release.yml?raw';
 import innoIss from '../../OracleDns/installer/OracleDns.iss?raw';
+import buildPs1 from '../../OracleDns/build-and-install.ps1?raw';
 import gitignore from '../../OracleDns/.gitignore?raw';
 import license from '../../OracleDns/LICENSE?raw';
 import contributing from '../../OracleDns/CONTRIBUTING.md?raw';
@@ -90,6 +91,7 @@ export const REPO_FILES: RepoFileEntry[] = [
   { path: 'src/OracleDns.Tests/SettingsSerializationTests.cs', group: 'Tests', language: 'csharp', content: settingsTestsCs },
   { path: '.github/workflows/release.yml', group: 'GitHub & Installer', language: 'yaml', content: workflowYml },
   { path: 'installer/OracleDns.iss', group: 'GitHub & Installer', language: 'ini', content: innoIss },
+  { path: 'build-and-install.ps1', group: 'GitHub & Installer', language: 'powershell', content: buildPs1 },
   { path: 'README.md', group: 'GitHub & Installer', language: 'markdown', content: readme },
   { path: 'CHANGELOG.md', group: 'GitHub & Installer', language: 'markdown', content: changelog },
   { path: 'CONTRIBUTING.md', group: 'GitHub & Installer', language: 'markdown', content: contributing },
