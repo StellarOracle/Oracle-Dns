@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   Copy,
   Download,
   Pencil,
@@ -90,6 +91,7 @@ export function OracleDesktopWindow({
   const [autoApplyLast, setAutoApplyLast] = useState(false);
   const [autoUpdate, setAutoUpdate] = useState(true);
   const [isBenchmarking, setIsBenchmarking] = useState(false);
+  const [testingIds, setTestingIds] = useState<Record<string, boolean>>({});
   const [copiedLogs, setCopiedLogs] = useState(false);
 
   const [showEditor, setShowEditor] = useState(false);
@@ -211,9 +213,14 @@ export function OracleDesktopWindow({
   };
 
   const handlePingSingle = (preset: DnsPresetItem) => {
-    const latency = measureDeterministicLatency(preset);
-    setPresets((prev) => prev.map((p) => (p.id === preset.id ? { ...p, latencyMs: latency } : p)));
-    appendLog('info', `Ping ${preset.name} (${preset.primaryIpv4}): ${latency} ms`);
+    if (testingIds[preset.id]) return;
+    setTestingIds((prev) => ({ ...prev, [preset.id]: true }));
+    window.setTimeout(() => {
+      const latency = measureDeterministicLatency(preset);
+      setPresets((prev) => prev.map((p) => (p.id === preset.id ? { ...p, latencyMs: latency } : p)));
+      setTestingIds((prev) => ({ ...prev, [preset.id]: false }));
+      appendLog('info', `Ping ${preset.name} (${preset.primaryIpv4}): ${latency} ms`);
+    }, 180);
   };
 
   const handleVerifyLeak = () => {
@@ -416,12 +423,13 @@ export function OracleDesktopWindow({
 
       {/* 2. Unified Network Adapter & Live DNS Strip */}
       <div className="rounded-[11px] bg-[#151922] border border-[#202634] px-3 py-2 mb-2.5 shrink-0">
-        <div className="flex items-center gap-2">
+        <div className="relative flex items-center gap-2">
           <select
             aria-label="Network adapter"
             value={selectedAdapter.id}
             onChange={(e) => setSelectedAdapterId(e.target.value)}
-            className="flex-1 bg-transparent text-xs font-medium text-[#F3F5F8] outline-none cursor-pointer truncate"
+            style={{ colorScheme: 'dark' }}
+            className="flex-1 min-w-0 appearance-none bg-[#1A202B] hover:bg-[#1E2532] border border-[#263044] focus:border-[#38BDF8] rounded-lg pl-2.5 pr-7 py-1.5 text-xs font-medium text-[#F3F5F8] outline-none cursor-pointer truncate transition-colors"
           >
             {adapters.map((a) => (
               <option key={a.id} value={a.id} className="bg-[#151922] text-[#F3F5F8]">
@@ -429,6 +437,10 @@ export function OracleDesktopWindow({
               </option>
             ))}
           </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="w-3.5 h-3.5 text-[#9AA4B5] pointer-events-none absolute right-10 top-1/2 -translate-y-1/2"
+          />
           <button
             type="button"
             aria-label="Refresh adapters"
@@ -677,10 +689,16 @@ export function OracleDesktopWindow({
                       type="button"
                       dir="ltr"
                       onClick={() => handlePingSingle(preset)}
-                      className={`font-mono-code text-[10.5px] font-semibold px-1.5 py-0.5 rounded hover:bg-[#232B3D] cursor-pointer ${latencyColor}`}
-                      title="Ping DNS server"
+                      className={`min-w-[54px] text-center font-mono-code text-[10.5px] font-semibold px-1.5 py-1 rounded-md hover:bg-[#232B3D] transition-colors cursor-pointer ${
+                        testingIds[preset.id] ? 'text-[#38BDF8]' : latencyColor
+                      }`}
+                      title="Click to ping DNS server"
                     >
-                      {preset.latencyMs !== null ? `${preset.latencyMs} ms` : '--'}
+                      {testingIds[preset.id]
+                        ? '...'
+                        : preset.latencyMs !== null
+                          ? `${preset.latencyMs} ms`
+                          : '--'}
                     </button>
 
                     <button

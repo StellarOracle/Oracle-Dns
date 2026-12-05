@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace OracleDns.Services;
 
 /// <summary>
-/// Pure validation and formatting helpers for IPv4, IPv6, and DoH template inputs.
+/// Pure validation and formatting helpers for IPv4, IPv6, DoH templates, and external release URLs.
 /// </summary>
 public static partial class DnsValidator
 {
@@ -14,9 +14,10 @@ public static partial class DnsValidator
         if (string.IsNullOrWhiteSpace(value))
             return false;
 
-        return IPAddress.TryParse(value.Trim(), out var ip) &&
+        var trimmed = value.Trim();
+        return IPAddress.TryParse(trimmed, out var ip) &&
                ip.AddressFamily == AddressFamily.InterNetwork &&
-               StrictIpv4Regex().IsMatch(value.Trim());
+               StrictIpv4Regex().IsMatch(trimmed);
     }
 
     public static bool IsValidIpv6(string? value)
@@ -39,8 +40,31 @@ public static partial class DnsValidator
         if (string.IsNullOrWhiteSpace(value))
             return true;
 
-        return Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) &&
-               uri.Scheme == Uri.UriSchemeHttps;
+        var trimmed = value.Trim();
+        if (trimmed.Length > 512 ||
+            trimmed.Any(c => char.IsWhiteSpace(c) || c == '"' || c == '\'' || char.IsControl(c)))
+        {
+            return false;
+        }
+
+        return Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+               uri.Scheme == Uri.UriSchemeHttps &&
+               !string.IsNullOrWhiteSpace(uri.Host) &&
+               uri.IsWellFormedOriginalString();
+    }
+
+    public static bool IsValidGitHubReleaseUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        var trimmed = value.Trim();
+        if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri))
+            return false;
+
+        return uri.Scheme == Uri.UriSchemeHttps &&
+               (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase));
     }
 
     [GeneratedRegex(@"^(\d{1,3}\.){3}\d{1,3}$")]

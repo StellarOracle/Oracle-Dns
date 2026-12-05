@@ -39,44 +39,49 @@ public sealed class DnsService : IDnsService
         if (!string.IsNullOrWhiteSpace(preset.PrimaryIpv6) && DnsValidator.IsValidIpv6(preset.PrimaryIpv6))
         {
             await RunProcessAsync("netsh",
-                $"interface ipv6 set dnsservers name=\"{adapter.Name}\" static \"{preset.PrimaryIpv6.Trim()}\" primary",
+                ["interface", "ipv6", "set", "dnsservers", $"name={adapter.Name}", "static", preset.PrimaryIpv6.Trim(), "primary"],
                 ct, ignoreNonZero: true);
 
             if (!string.IsNullOrWhiteSpace(preset.SecondaryIpv6) && DnsValidator.IsValidIpv6(preset.SecondaryIpv6))
             {
                 await RunProcessAsync("netsh",
-                    $"interface ipv6 add dnsservers name=\"{adapter.Name}\" \"{preset.SecondaryIpv6.Trim()}\" index=2",
+                    ["interface", "ipv6", "add", "dnsservers", $"name={adapter.Name}", preset.SecondaryIpv6.Trim(), "index=2"],
                     ct, ignoreNonZero: true);
             }
         }
         else
         {
             await RunProcessAsync("netsh",
-                $"interface ipv6 set dnsservers name=\"{adapter.Name}\" source=dhcp",
+                ["interface", "ipv6", "set", "dnsservers", $"name={adapter.Name}", "source=dhcp"],
                 ct, ignoreNonZero: true);
         }
 
-        // 3. Configure Windows 11 DNS over HTTPS (DoH) if enabled and supported
+        // 3. Configure Windows 11 DNS over HTTPS (DoH) if enabled and validated
         if (IsWindows11OrNewer())
         {
+            var hasValidDoh = enableDoh &&
+                              preset.SupportsDoh &&
+                              DnsValidator.IsValidOptionalDohTemplate(preset.DohTemplate) &&
+                              !string.IsNullOrWhiteSpace(preset.DohTemplate);
+
             foreach (var ip in ipv4Servers)
             {
-                if (enableDoh && preset.SupportsDoh)
+                if (hasValidDoh)
                 {
                     await RunProcessAsync("netsh",
-                        $"dns add encryption server={ip} dohtemplate={preset.DohTemplate} autoupgrade=yes udpfallback=no",
+                        ["dns", "add", "encryption", $"server={ip}", $"dohtemplate={preset.DohTemplate.Trim()}", "autoupgrade=yes", "udpfallback=no"],
                         ct, ignoreNonZero: true);
                 }
                 else
                 {
                     await RunProcessAsync("netsh",
-                        $"dns delete encryption server={ip}",
+                        ["dns", "delete", "encryption", $"server={ip}"],
                         ct, ignoreNonZero: true);
                 }
             }
         }
 
-        await RunProcessAsync("ipconfig", "/flushdns", ct, ignoreNonZero: true);
+        await RunProcessAsync("ipconfig", ["/flushdns"], ct, ignoreNonZero: true);
         await Task.Delay(350, ct);
     }
 
@@ -87,24 +92,24 @@ public sealed class DnsService : IDnsService
 
         // Reset IPv6 DNS via netsh
         await RunProcessAsync("netsh",
-            $"interface ipv6 set dnsservers name=\"{adapter.Name}\" source=dhcp",
+            ["interface", "ipv6", "set", "dnsservers", $"name={adapter.Name}", "source=dhcp"],
             ct, ignoreNonZero: true);
 
         // Clean up any DoH rules for previous servers on Windows 11
         if (IsWindows11OrNewer())
         {
-            foreach (var ip in adapter.CurrentIpv4Dns)
+            foreach (var ip in adapter.CurrentIpv4Dns.Where(DnsValidator.IsValidIpv4))
             {
-                await RunProcessAsync("netsh", $"dns delete encryption server={ip}", ct, ignoreNonZero: true);
+                await RunProcessAsync("netsh", ["dns", "delete", "encryption", $"server={ip.Trim()}"], ct, ignoreNonZero: true);
             }
         }
 
-        await RunProcessAsync("ipconfig", "/flushdns", ct, ignoreNonZero: true);
+        await RunProcessAsync("ipconfig", ["/flushdns"], ct, ignoreNonZero: true);
         await Task.Delay(350, ct);
     }
 
     public Task FlushDnsCacheAsync(CancellationToken ct = default) =>
-        RunProcessAsync("ipconfig", "/flushdns", ct);
+        RunProcessAsync("ipconfig", ["/flushdns"], ct);
 
     public Task<DnsBackup> CaptureBackupAsync(IReadOnlyList<NetworkAdapterInfo> adapters, CancellationToken ct = default)
     {
@@ -135,30 +140,32 @@ public sealed class DnsService : IDnsService
             if (!backup.Adapters.TryGetValue(adapter.Id, out var entry))
                 continue;
 
-            if (entry.WasDhcpIpv4 || entry.Ipv4Dns.Count == 0)
+            var validIpv4Backup = entry.Ipv4Dns.Where(DnsValidator.IsValidIpv4).Select(ip => ip.Trim()).ToArray();
+            if (entry.WasDhcpIpv4 || validIpv4Backup.Length == 0)
             {
                 await SetIpv4DnsReliableAsync(adapter, null, ct);
             }
             else
             {
-                await SetIpv4DnsReliableAsync(adapter, [.. entry.Ipv4Dns], ct);
+                await SetIpv4DnsReliableAsync(adapter, validIpv4Backup, ct);
             }
 
-            if (entry.WasDhcpIpv6 || entry.Ipv6Dns.Count == 0)
+            var validIpv6Backup = entry.Ipv6Dns.Where(DnsValidator.IsValidIpv6).Select(ip => ip.Trim()).ToArray();
+            if (entry.WasDhcpIpv6 || validIpv6Backup.Length == 0)
             {
                 await RunProcessAsync("netsh",
-                    $"interface ipv6 set dnsservers name=\"{adapter.Name}\" source=dhcp",
+                    ["interface", "ipv6", "set", "dnsservers", $"name={adapter.Name}", "source=dhcp"],
                     ct, ignoreNonZero: true);
             }
             else
             {
                 await RunProcessAsync("netsh",
-                    $"interface ipv6 set dnsservers name=\"{adapter.Name}\" static \"{entry.Ipv6Dns[0]}\" primary",
+                    ["interface", "ipv6", "set", "dnsservers", $"name={adapter.Name}", "static", validIpv6Backup[0], "primary"],
                     ct, ignoreNonZero: true);
             }
         }
 
-        await RunProcessAsync("ipconfig", "/flushdns", ct, ignoreNonZero: true);
+        await RunProcessAsync("ipconfig", ["/flushdns"], ct, ignoreNonZero: true);
         await Task.Delay(350, ct);
     }
 
@@ -208,7 +215,7 @@ public sealed class DnsService : IDnsService
     {
         var netshTarget = adapter.InterfaceIndex > 0
             ? adapter.InterfaceIndex.ToString()
-            : $"\"{adapter.Name.Replace("\"", "\\\"")}\"";
+            : adapter.Name;
 
         string? netshError = null;
         try
@@ -216,19 +223,19 @@ public sealed class DnsService : IDnsService
             if (dnsServers is null || dnsServers.Length == 0)
             {
                 await RunProcessAsync("netsh",
-                    $"interface ipv4 set dnsservers name={netshTarget} source=dhcp",
+                    ["interface", "ipv4", "set", "dnsservers", $"name={netshTarget}", "source=dhcp"],
                     ct);
             }
             else
             {
                 await RunProcessAsync("netsh",
-                    $"interface ipv4 set dnsservers name={netshTarget} source=static address={dnsServers[0]} validate=no",
+                    ["interface", "ipv4", "set", "dnsservers", $"name={netshTarget}", "source=static", $"address={dnsServers[0]}", "validate=no"],
                     ct);
 
                 if (dnsServers.Length > 1)
                 {
                     await RunProcessAsync("netsh",
-                        $"interface ipv4 add dnsservers name={netshTarget} address={dnsServers[1]} index=2 validate=no",
+                        ["interface", "ipv4", "add", "dnsservers", $"name={netshTarget}", $"address={dnsServers[1]}", "index=2", "validate=no"],
                         ct);
                 }
             }
@@ -250,8 +257,9 @@ public sealed class DnsService : IDnsService
                 ? $"Set-DnsClientServerAddress {psTarget} -ResetServerAddresses"
                 : $"Set-DnsClientServerAddress {psTarget} -ServerAddresses @('{string.Join("','", dnsServers)}')";
 
+            var encodedCommand = Convert.ToBase64String(Encoding.Unicode.GetBytes(psCommand));
             await RunProcessAsync("powershell.exe",
-                $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"{psCommand}\"",
+                ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encodedCommand],
                 ct);
             return;
         }
@@ -274,8 +282,12 @@ public sealed class DnsService : IDnsService
 
     private static void SetIpv4DnsViaWmi(string adapterSettingId, string[]? dnsServers)
     {
+        if (!Guid.TryParse(adapterSettingId, out var parsedGuid))
+            throw new InvalidOperationException("Invalid network adapter identifier.");
+
+        var wqlGuid = parsedGuid.ToString("B").ToUpperInvariant();
         using var searcher = new ManagementObjectSearcher(
-            $"SELECT * FROM Win32_NetworkAdapterConfiguration WHERE SettingID = '{adapterSettingId.Replace("'", "''")}'");
+            $"SELECT * FROM Win32_NetworkAdapterConfiguration WHERE SettingID = '{wqlGuid}'");
 
         var matched = false;
         foreach (ManagementObject obj in searcher.Get())
@@ -298,14 +310,13 @@ public sealed class DnsService : IDnsService
 
     private static async Task RunProcessAsync(
         string fileName,
-        string arguments,
+        IReadOnlyList<string> arguments,
         CancellationToken ct,
         bool ignoreNonZero = false)
     {
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
-            Arguments = arguments,
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -313,6 +324,9 @@ public sealed class DnsService : IDnsService
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8
         };
+
+        foreach (var arg in arguments)
+            psi.ArgumentList.Add(arg);
 
         using var process = Process.Start(psi)
             ?? throw new InvalidOperationException($"Unable to start {fileName}.");

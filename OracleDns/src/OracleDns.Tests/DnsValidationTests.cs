@@ -32,9 +32,21 @@ public sealed class DnsValidationTests
     [InlineData("", true)]
     [InlineData("https://dns.google/dns-query", true)]
     [InlineData("http://insecure.local/dns-query", false)]
+    [InlineData("https://dns.google/dns-query && calc.exe", false)]
+    [InlineData("https://dns.google/dns-query\" autoupgrade=no", false)]
     [InlineData("not-a-url", false)]
     public void IsValidOptionalDohTemplate_ValidatesHttpsUrls(string input, bool expected)
     {
         Assert.Equal(expected, DnsValidator.IsValidOptionalDohTemplate(input));
+    }
+
+    [Theory]
+    [InlineData("https://github.com/oracle-dns/oracle/releases/tag/v1.0.0", true)]
+    [InlineData("http://github.com/oracle-dns/oracle/releases", false)]
+    [InlineData("https://evil.example/payload.exe", false)]
+    [InlineData("file:///C:/Windows/System32/cmd.exe", false)]
+    public void IsValidGitHubReleaseUrl_RestrictsToHttpsGitHub(string input, bool expected)
+    {
+        Assert.Equal(expected, DnsValidator.IsValidGitHubReleaseUrl(input));
     }
 }

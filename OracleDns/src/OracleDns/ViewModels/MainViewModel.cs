@@ -490,12 +490,15 @@ public partial class MainViewModel : ObservableObject
             var fastest = await _pingService.BenchmarkAllAsync(AllPresets);
             if (fastest is not null)
             {
+                if (!FilteredPresets.Contains(fastest))
+                    ActiveFilter = PresetFilterTab.All;
+
                 SelectedPreset = fastest;
                 _logService.Success($"Fastest DNS: {fastest.Name} ({fastest.LatencyMs} ms)");
             }
             else
             {
-                _logService.Warning("No DNS servers responded to ICMP ping.");
+                _logService.Warning("No DNS servers responded to ICMP or UDP/53 ping.");
             }
         }
         catch (Exception ex)
@@ -522,6 +525,12 @@ public partial class MainViewModel : ObservableObject
             _logService.Info(ms.HasValue
                 ? $"Ping {preset.Name} ({preset.PrimaryIpv4}): {ms} ms"
                 : $"Ping {preset.Name} ({preset.PrimaryIpv4}): Timeout");
+        }
+        catch (Exception ex)
+        {
+            preset.LatencyMs = null;
+            preset.IsReachable = false;
+            _logService.Error($"Ping error ({preset.Name}): {ex.Message}");
         }
         finally
         {
@@ -728,8 +737,8 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenReleaseUrl()
     {
-        if (string.IsNullOrWhiteSpace(UpdateUrl)) return;
-        Process.Start(new ProcessStartInfo(UpdateUrl) { UseShellExecute = true });
+        if (!DnsValidator.IsValidGitHubReleaseUrl(UpdateUrl)) return;
+        Process.Start(new ProcessStartInfo(UpdateUrl.Trim()) { UseShellExecute = true });
     }
 
     private async Task CheckForUpdatesSilentAsync()

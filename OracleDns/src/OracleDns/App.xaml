@@ -16,14 +16,26 @@
             <conv:LatencyToBrushConverter x:Key="LatencyToBrush" />
             <conv:LogLevelToBrushConverter x:Key="LogLevelToBrush" />
             <conv:NullToVisibilityConverter x:Key="NullToVis" />
+            <conv:ValuesMatchConverter x:Key="ValuesMatch" />
 
-            <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Space Grotesk, Plus Jakarta Sans, Segoe UI</FontFamily>
-            <FontFamily x:Key="UiFont">Segoe UI Variable Text, Plus Jakarta Sans, Inter, Segoe UI</FontFamily>
-            <FontFamily x:Key="MonoFont">JetBrains Mono, Cascadia Mono, Cascadia Code, Consolas</FontFamily>
+            <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI Semibold, Segoe UI</FontFamily>
+            <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI, Arial</FontFamily>
+            <FontFamily x:Key="MonoFont">Cascadia Mono, Cascadia Code, JetBrains Mono, Consolas</FontFamily>
+
+            <Style TargetType="ToolTip">
+                <Setter Property="Background" Value="#151922" />
+                <Setter Property="Foreground" Value="#F3F5F8" />
+                <Setter Property="BorderBrush" Value="#2A3346" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="8,5" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+                <Setter Property="HasDropShadow" Value="True" />
+            </Style>
 
             <Style TargetType="ScrollBar">
-                <Setter Property="Width" Value="5" />
-                <Setter Property="MinWidth" Value="5" />
+                <Setter Property="Width" Value="4" />
+                <Setter Property="MinWidth" Value="4" />
                 <Setter Property="Background" Value="Transparent" />
             </Style>
         </ResourceDictionary>

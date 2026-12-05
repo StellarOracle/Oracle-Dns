@@ -45,8 +45,9 @@ public sealed class SettingsSerializationTests : IDisposable
 
         await service.ExportProfilesAsync(exportPath,
         [
-            new DnsPreset { Name = "Valid", PrimaryIpv4 = "9.9.9.9" },
-            new DnsPreset { Name = "Invalid", PrimaryIpv4 = "not-an-ip" }
+            new DnsPreset { Name = "Valid", PrimaryIpv4 = "9.9.9.9", DohTemplate = "https://dns.quad9.net/dns-query" },
+            new DnsPreset { Name = "InvalidIp", PrimaryIpv4 = "not-an-ip" },
+            new DnsPreset { Name = "InjectedDoh", PrimaryIpv4 = "1.1.1.1", DohTemplate = "https://evil.test/q & calc" }
         ]);
 
         var imported = await service.ImportProfilesAsync(exportPath);

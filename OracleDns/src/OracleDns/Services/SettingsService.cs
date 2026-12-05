@@ -41,7 +41,9 @@ public sealed class SettingsService : ISettingsService
         try
         {
             await using var fs = File.OpenRead(SettingsPath);
-            return await JsonSerializer.DeserializeAsync<AppSettings>(fs, JsonOptions, ct) ?? new AppSettings();
+            var settings = await JsonSerializer.DeserializeAsync<AppSettings>(fs, JsonOptions, ct) ?? new AppSettings();
+            settings.CustomProfiles = SanitizeCustomProfiles(settings.CustomProfiles);
+            return settings;
         }
         catch
         {
@@ -87,19 +89,57 @@ public sealed class SettingsService : ISettingsService
     {
         await using var fs = File.OpenRead(filePath);
         var imported = await JsonSerializer.DeserializeAsync<List<DnsPreset>>(fs, JsonOptions, ct) ?? [];
+        return SanitizeCustomProfiles(imported);
+    }
 
-        foreach (var profile in imported)
+    private static List<DnsPreset> SanitizeCustomProfiles(IEnumerable<DnsPreset>? rawProfiles)
+    {
+        if (rawProfiles is null)
+            return [];
+
+        var valid = new List<DnsPreset>();
+        foreach (var profile in rawProfiles)
         {
-            if (string.IsNullOrWhiteSpace(profile.Id))
-                profile.Id = Guid.NewGuid().ToString("N");
+            if (profile is null)
+                continue;
 
+            var primaryIpv4 = profile.PrimaryIpv4?.Trim() ?? string.Empty;
+            var secondaryIpv4 = profile.SecondaryIpv4?.Trim() ?? string.Empty;
+            var primaryIpv6 = profile.PrimaryIpv6?.Trim() ?? string.Empty;
+            var secondaryIpv6 = profile.SecondaryIpv6?.Trim() ?? string.Empty;
+            var dohTemplate = profile.DohTemplate?.Trim() ?? string.Empty;
+
+            if (!DnsValidator.IsValidIpv4(primaryIpv4) ||
+                !DnsValidator.IsValidOptionalIpv4(secondaryIpv4) ||
+                !DnsValidator.IsValidOptionalIpv6(primaryIpv6) ||
+                !DnsValidator.IsValidOptionalIpv6(secondaryIpv6) ||
+                !DnsValidator.IsValidOptionalDohTemplate(dohTemplate))
+            {
+                continue;
+            }
+
+            var cleanName = (profile.Name ?? string.Empty).Trim();
+            if (cleanName.Length == 0)
+                cleanName = "Imported DNS";
+            else if (cleanName.Length > 64)
+                cleanName = cleanName[..64];
+
+            profile.Id = string.IsNullOrWhiteSpace(profile.Id)
+                ? Guid.NewGuid().ToString("N")
+                : profile.Id.Trim();
+            profile.Name = cleanName;
+            profile.PrimaryIpv4 = primaryIpv4;
+            profile.SecondaryIpv4 = secondaryIpv4;
+            profile.PrimaryIpv6 = primaryIpv6;
+            profile.SecondaryIpv6 = secondaryIpv6;
+            profile.DohTemplate = dohTemplate;
             profile.IsCustom = true;
             profile.Category = DnsCategory.Custom;
-            if (string.IsNullOrWhiteSpace(profile.BadgeText))
-                profile.BadgeText = "CUS";
+            profile.BadgeText = cleanName.Length >= 2 ? cleanName[..2].ToUpperInvariant() : "DN";
+            valid.Add(profile);
         }
 
-        return imported.Where(p => DnsValidator.IsValidIpv4(p.PrimaryIpv4)).ToList();
+        return valid;
     }
 
     public void SetStartWithWindows(bool enabled)

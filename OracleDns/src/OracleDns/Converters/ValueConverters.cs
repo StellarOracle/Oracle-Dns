@@ -52,16 +52,34 @@ public sealed class LatencyToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is not long ms)
-            return new SolidColorBrush(Color.FromRgb(100, 116, 139));
-
-        return ms switch
+        if (value is string display)
         {
-            <= 45 => new SolidColorBrush(Color.FromRgb(16, 185, 129)),
-            <= 110 => new SolidColorBrush(Color.FromRgb(245, 158, 11)),
-            _ => new SolidColorBrush(Color.FromRgb(244, 63, 94))
-        };
+            if (display == "...")
+                return new SolidColorBrush(Color.FromRgb(56, 189, 248));
+            if (display.Equals("Timeout", StringComparison.OrdinalIgnoreCase))
+                return new SolidColorBrush(Color.FromRgb(251, 113, 133));
+            if (display == "--")
+                return new SolidColorBrush(Color.FromRgb(99, 109, 128));
+
+            var numeric = display.Replace(" ms", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+            if (long.TryParse(numeric, out var parsedMs))
+                return BrushForLatency(parsedMs);
+
+            return new SolidColorBrush(Color.FromRgb(99, 109, 128));
+        }
+
+        if (value is long ms)
+            return BrushForLatency(ms);
+
+        return new SolidColorBrush(Color.FromRgb(99, 109, 128));
     }
+
+    private static SolidColorBrush BrushForLatency(long ms) => ms switch
+    {
+        <= 45 => new SolidColorBrush(Color.FromRgb(52, 211, 153)),
+        <= 110 => new SolidColorBrush(Color.FromRgb(251, 191, 36)),
+        _ => new SolidColorBrush(Color.FromRgb(251, 113, 133))
+    };
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
@@ -93,5 +111,19 @@ public sealed class NullToVisibilityConverter : IValueConverter
             : Visibility.Visible;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+public sealed class ValuesMatchConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (values is null || values.Length < 2 || values[0] is null || values[1] is null)
+            return false;
+
+        return string.Equals(values[0].ToString(), values[1].ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    public object[] ConvertBack(object value, Type targetType, object[] targetTypes, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }

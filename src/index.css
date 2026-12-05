@@ -2,14 +2,21 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
     letter-spacing: 0;
   }
 
   .font-display {
-    font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   .font-mono-code {

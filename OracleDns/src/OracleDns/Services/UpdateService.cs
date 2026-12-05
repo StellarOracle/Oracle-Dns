@@ -36,8 +36,12 @@ public sealed class UpdateService : IUpdateService
                 ? tagProp.GetString()?.TrimStart('v', 'V') ?? currentVersion
                 : currentVersion;
 
-            var htmlUrl = doc.RootElement.TryGetProperty("html_url", out var urlProp)
-                ? urlProp.GetString() ?? "https://github.com/oracle-dns/oracle/releases"
+            var rawUrl = doc.RootElement.TryGetProperty("html_url", out var urlProp)
+                ? urlProp.GetString()
+                : null;
+
+            var htmlUrl = DnsValidator.IsValidGitHubReleaseUrl(rawUrl)
+                ? rawUrl!.Trim()
                 : "https://github.com/oracle-dns/oracle/releases";
 
             var hasUpdate = Version.TryParse(tagName, out var latest) &&
