@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34330.188
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OracleDns", "src\OracleDns\OracleDns.csproj", "{B6B4F43A-786E-4A31-93AE-31F1E9F4A501}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OracleDns.Tests", "src\OracleDns.Tests\OracleDns.Tests.csproj", "{A8D2F27C-21D9-48A6-A928-4C0E7D5C8202}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B6B4F43A-786E-4A31-93AE-31F1E9F4A501}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B6B4F43A-786E-4A31-93AE-31F1E9F4A501}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B6B4F43A-786E-4A31-93AE-31F1E9F4A501}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B6B4F43A-786E-4A31-93AE-31F1E9F4A501}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A8D2F27C-21D9-48A6-A928-4C0E7D5C8202}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8D2F27C-21D9-48A6-A928-4C0E7D5C8202}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8D2F27C-21D9-48A6-A928-4C0E7D5C8202}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8D2F27C-21D9-48A6-A928-4C0E7D5C8202}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

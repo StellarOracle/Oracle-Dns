@@ -1,0 +1,14 @@
+# .NET / Visual Studio
+bin/
+obj/
+publish/
+dist-installer/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+*.trx
+*.coverage
+*.log
+!.github/

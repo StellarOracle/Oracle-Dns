@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="oracleBg" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11161F" />
+      <stop offset="100%" stop-color="#0B0D10" />
+    </linearGradient>
+    <linearGradient id="oracleCyan" x1="48" y1="64" x2="208" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <radialGradient id="oracleCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="65%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#0891B2" />
+    </radialGradient>
+  </defs>
+
+  <!-- Outer rounded badge -->
+  <rect x="14" y="14" width="228" height="228" rx="54" fill="url(#oracleBg)" stroke="#1E293B" stroke-width="6" />
+
+  <!-- Subtle outer orbital ring -->
+  <circle cx="128" cy="128" r="82" stroke="#22D3EE" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="6 8" />
+
+  <!-- Minimalist geometric eye / lens -->
+  <path
+    d="M38 128C60 88 92 70 128 70C164 70 196 88 218 128C196 168 164 186 128 186C92 186 60 168 38 128Z"
+    stroke="url(#oracleCyan)"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Crystal-ball iris -->
+  <circle cx="128" cy="128" r="34" stroke="url(#oracleCyan)" stroke-width="7" fill="#0B0D10" />
+
+  <!-- Glowing pupil / node -->
+  <circle cx="128" cy="128" r="14" fill="url(#oracleCore)" />
+  <circle cx="136" cy="120" r="4" fill="#ECFEFF" fill-opacity="0.9" />
+</svg>

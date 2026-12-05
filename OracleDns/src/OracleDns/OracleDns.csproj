@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>12.0</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\oracle.ico</ApplicationIcon>
+    <AssemblyName>Oracle</AssemblyName>
+    <RootNamespace>OracleDns</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>Oracle Contributors</Authors>
+    <Product>Oracle DNS Changer</Product>
+    <Description>Lightweight, terminal-inspired DNS changer for Windows 10/11 with DoH and latency benchmarking.</Description>
+    <Copyright>Copyright (c) 2026 Oracle Contributors</Copyright>
+
+    <!-- Single-file self-contained release settings -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+    <!-- WPF supports partial trimming safely via BuiltInComInteropSupport / TrimmerSingleWarn -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <_SuppressWpfTrimError>true</_SuppressWpfTrimError>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\oracle.ico" />
+    <Resource Include="Assets\oracle-logo.svg" />
+    <None Include="Assets\icon-generator.ps1" />
+  </ItemGroup>
+
+</Project>

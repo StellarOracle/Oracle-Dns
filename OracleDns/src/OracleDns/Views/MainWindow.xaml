@@ -1,0 +1,816 @@
+<Window x:Class="OracleDns.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Oracle DNS Changer"
+        Width="420"
+        Height="640"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource UiFont}"
+        FlowDirection="{Binding IsPersianLanguage, Converter={StaticResource BoolToFlow}}">
+
+    <Window.Resources>
+        <!-- Reusable modern flat button -->
+        <Style x:Key="GhostIconButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionChipButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkToggleSwitch" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Track" Width="36" Height="20" CornerRadius="10"
+                                Background="{DynamicResource BgElevatedBrush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                            <Ellipse x:Name="Knob" Width="14" Height="14" Margin="2,0"
+                                     HorizontalAlignment="Left" Fill="{DynamicResource TextSecondaryBrush}">
+                                <Ellipse.RenderTransform>
+                                    <TranslateTransform x:Name="KnobSlide" X="0" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentGlowBrush}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="KnobSlide"
+                                                             Storyboard.TargetProperty="X"
+                                                             To="16" Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="KnobSlide"
+                                                             Storyboard.TargetProperty="X"
+                                                             To="0" Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Outer rounded shell -->
+    <Border CornerRadius="12"
+            Background="{DynamicResource BgPrimaryBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1"
+            ClipToBounds="True">
+        <Grid Margin="14,10,14,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="34" />     <!-- Custom Title Bar -->
+                <RowDefinition Height="Auto" />   <!-- Adapter Selector & Live DNS Card -->
+                <RowDefinition Height="Auto" />   <!-- Central Connect Power Control -->
+                <RowDefinition Height="Auto" />   <!-- Quick Action Strip + Navigation Tabs -->
+                <RowDefinition Height="*" />      <!-- Active View (Presets / Profiles / Settings) -->
+                <RowDefinition Height="96" />     <!-- Mini Terminal Log Panel -->
+            </Grid.RowDefinitions>
+
+            <!-- 1. Custom Draggable Title Bar -->
+            <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Minimalist Oracle Eye Vector Mark -->
+                    <Border Width="22" Height="22" CornerRadius="6"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                        <Viewbox Margin="3">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M2,12 C5,6.5 8.5,4.5 12,4.5 C15.5,4.5 19,6.5 22,12 C19,17.5 15.5,19.5 12,19.5 C8.5,19.5 5,17.5 2,12 Z"
+                                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" />
+                                <Ellipse Canvas.Left="8.5" Canvas.Top="8.5" Width="7" Height="7"
+                                         Fill="{DynamicResource AccentBrush}" />
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock Text="{DynamicResource Str_AppTitle}"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="14" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding AppVersion, StringFormat='v{0}'}"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontFamily="{StaticResource MonoFont}"
+                               FontSize="10" Margin="6,2,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource GhostIconButton}"
+                            ToolTip="Toggle Theme"
+                            Click="ToggleTheme_Click">
+                        <TextBlock Text="◐" FontSize="13" />
+                    </Button>
+                    <Button Style="{StaticResource GhostIconButton}"
+                            ToolTip="Minimize to Tray"
+                            Click="Minimize_Click">
+                        <TextBlock Text="─" FontSize="11" />
+                    </Button>
+                    <Button Style="{StaticResource GhostIconButton}"
+                            ToolTip="Close"
+                            Click="Close_Click">
+                        <TextBlock Text="✕" FontSize="11" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 2. Adapter Selector & Real-Time DNS Readout -->
+            <Border Grid.Row="1" Margin="0,6,0,8" Padding="10"
+                    Background="{DynamicResource BgSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox Grid.Column="0"
+                                  ItemsSource="{Binding Adapters}"
+                                  SelectedItem="{Binding SelectedAdapter}"
+                                  DisplayMemberPath="DisplayLabel"
+                                  FontSize="11.5"
+                                  Padding="8,5"
+                                  Background="{DynamicResource BgElevatedBrush}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  BorderBrush="{DynamicResource BorderSubtleBrush}" />
+                        <Button Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Style="{StaticResource ActionChipButton}"
+                                Command="{Binding RefreshAdaptersCommand}"
+                                Content="↻"
+                                ToolTip="{DynamicResource Str_Refresh}" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="IPv4 DNS" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                       FlowDirection="LeftToRight" HorizontalAlignment="Left"
+                                       Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding SelectedAdapter.PrimaryIpv4DnsDisplay, Mode=OneWay, FallbackValue='Auto (DHCP)'}" />
+                                <Run Text=" · " Foreground="{DynamicResource TextMutedBrush}" />
+                                <Run Text="{Binding SelectedAdapter.SecondaryIpv4DnsDisplay, Mode=OneWay, FallbackValue='—'}"
+                                     Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="IPv6 DNS" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                       FlowDirection="LeftToRight" HorizontalAlignment="Left"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="{Binding SelectedAdapter.PrimaryIpv6DnsDisplay, Mode=OneWay, FallbackValue='Auto (DHCP)'}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- 3. Central Power Button & Status Indicator -->
+            <Grid Grid.Row="2" Margin="0,2,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Width="78" Height="78"
+                        Cursor="Hand"
+                        Command="{Binding ToggleConnectionCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolToVis}}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <!-- Pulsing halo when connected -->
+                                <Ellipse x:Name="PulseRing" Width="76" Height="76"
+                                         Stroke="{DynamicResource ConnectedBrush}" StrokeThickness="1.5"
+                                         Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform>
+                                        <ScaleTransform x:Name="PulseScale" ScaleX="1" ScaleY="1" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+
+                                <Border x:Name="Orb" Width="68" Height="68" CornerRadius="34"
+                                        Background="{DynamicResource BgSurfaceBrush}"
+                                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                        BorderThickness="2">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#22D3EE" BlurRadius="14" ShadowDepth="0" Opacity="0.18" />
+                                    </Border.Effect>
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="⏻" FontSize="22" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                    <Setter TargetName="Orb" Property="BorderBrush" Value="{DynamicResource ConnectedBrush}" />
+                                    <Setter TargetName="Orb" Property="Background" Value="#1410B981" />
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="PulseSb">
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetName="PulseScale"
+                                                                 Storyboard.TargetProperty="ScaleX"
+                                                                 From="0.92" To="1.18" Duration="0:0:1.6" />
+                                                <DoubleAnimation Storyboard.TargetName="PulseScale"
+                                                                 Storyboard.TargetProperty="ScaleY"
+                                                                 From="0.92" To="1.18" Duration="0:0:1.6" />
+                                                <DoubleAnimation Storyboard.TargetName="PulseRing"
+                                                                 Storyboard.TargetProperty="Opacity"
+                                                                 From="0.7" To="0" Duration="0:0:1.6" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <StopStoryboard BeginStoryboardName="PulseSb" />
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Orb" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Margin="0,0,6,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource ConnectedBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding StatusBadgeText}"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding SelectedPreset.Name, FallbackValue='Select a DNS Server'}"
+                               FontSize="15" FontWeight="Bold" Margin="0,3,0,1"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                    <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Text="{Binding SelectedPreset.SummaryIpDisplay, FallbackValue='—'}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
+                                Visibility="{Binding IsWindows11, Converter={StaticResource BoolToVis}}">
+                        <CheckBox Style="{StaticResource DarkToggleSwitch}"
+                                  IsChecked="{Binding EnableDoh}" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource Str_EnableDoh}"
+                                   FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="7,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- 4. Quick Action Bar + Navigation Tabs -->
+            <StackPanel Grid.Row="3" Margin="0,0,0,8">
+                <UniformGrid Columns="4" Margin="0,0,0,8">
+                    <Button Style="{StaticResource ActionChipButton}" Margin="0,0,3,0"
+                            Command="{Binding FindFastestDnsCommand}"
+                            Content="{DynamicResource Str_FindFastest}" />
+                    <Button Style="{StaticResource ActionChipButton}" Margin="3,0,3,0"
+                            Command="{Binding FlushDnsCommand}"
+                            Content="{DynamicResource Str_FlushDns}" />
+                    <Button Style="{StaticResource ActionChipButton}" Margin="3,0,3,0"
+                            Command="{Binding ResetToDhcpCommand}"
+                            Content="{DynamicResource Str_ResetDhcp}" />
+                    <Button Style="{StaticResource ActionChipButton}" Margin="3,0,0,0"
+                            Command="{Binding VerifyDnsLeakCommand}"
+                            Content="{DynamicResource Str_VerifyLeak}" />
+                </UniformGrid>
+
+                <!-- Segmented Navigation Bar -->
+                <Border Background="{DynamicResource BgSurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="3">
+                    <UniformGrid Columns="3">
+                        <RadioButton GroupName="MainNav" IsChecked="True"
+                                     Command="{Binding SetNavTabCommand}" CommandParameter="0"
+                                     Content="{DynamicResource Str_TabDns}">
+                            <RadioButton.Style>
+                                <Style TargetType="RadioButton">
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    <Setter Property="FontSize" Value="11.5" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border x:Name="TabBd" CornerRadius="6" Padding="6,5" Background="Transparent">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </RadioButton.Style>
+                        </RadioButton>
+                        <RadioButton GroupName="MainNav"
+                                     Command="{Binding SetNavTabCommand}" CommandParameter="1"
+                                     Content="{DynamicResource Str_TabCustom}">
+                            <RadioButton.Style>
+                                <Style TargetType="RadioButton">
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    <Setter Property="FontSize" Value="11.5" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border x:Name="TabBd" CornerRadius="6" Padding="6,5" Background="Transparent">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </RadioButton.Style>
+                        </RadioButton>
+                        <RadioButton GroupName="MainNav"
+                                     Command="{Binding SetNavTabCommand}" CommandParameter="2"
+                                     Content="{DynamicResource Str_TabSettings}">
+                            <RadioButton.Style>
+                                <Style TargetType="RadioButton">
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    <Setter Property="FontSize" Value="11.5" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border x:Name="TabBd" CornerRadius="6" Padding="6,5" Background="Transparent">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </RadioButton.Style>
+                        </RadioButton>
+                    </UniformGrid>
+                </Border>
+            </StackPanel>
+
+            <!-- 5. Main Dynamic View Content -->
+            <Grid Grid.Row="4" Margin="0,0,0,8">
+                <!-- TAB 0: Built-in & Filtered DNS Presets -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActiveNavIndex}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <Button Style="{StaticResource ActionChipButton}" Margin="0,0,4,0" Padding="7,3"
+                                    Command="{Binding SetFilterCommand}" CommandParameter="All"
+                                    Content="{DynamicResource Str_CategoryAll}" />
+                            <Button Style="{StaticResource ActionChipButton}" Margin="0,0,4,0" Padding="7,3"
+                                    Command="{Binding SetFilterCommand}" CommandParameter="Global"
+                                    Content="{DynamicResource Str_CategoryGlobal}" />
+                            <Button Style="{StaticResource ActionChipButton}" Margin="0,0,4,0" Padding="7,3"
+                                    Command="{Binding SetFilterCommand}" CommandParameter="IranFriendly"
+                                    Content="{DynamicResource Str_CategoryIran}" />
+                            <Button Style="{StaticResource ActionChipButton}" Padding="7,3"
+                                    Command="{Binding SetFilterCommand}" CommandParameter="Favorites"
+                                    Content="{DynamicResource Str_CategoryFavorites}" />
+                        </StackPanel>
+
+                        <TextBox Grid.Column="1" Width="105"
+                                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource BgSurfaceBrush}"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                 BorderThickness="1" Padding="6,3" FontSize="11"
+                                 ToolTip="Filter presets" />
+                    </Grid>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding FilteredPresets}"
+                             SelectedItem="{Binding SelectedPreset}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,5" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Card"
+                                                    Background="{DynamicResource BgSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="9,7"
+                                                    Cursor="Hand">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                </Trigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource BgElevatedBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Width="28" Height="28" CornerRadius="7"
+                                            Background="{DynamicResource BgPrimaryBrush}"
+                                            BorderBrush="{Binding AccentHex, Converter={StaticResource HexToBrush}}"
+                                            BorderThickness="1">
+                                        <TextBlock Text="{Binding BadgeText}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="{Binding AccentHex, Converter={StaticResource HexToBrush}}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" Margin="8,0,6,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding SummaryIpDisplay}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   FontSize="10.5" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="2"
+                                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                            Command="{Binding DataContext.PingSinglePresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="6,2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding LatencyDisplay}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="10.5" FontWeight="SemiBold"
+                                                   Foreground="{Binding LatencyMs, Converter={StaticResource LatencyToBrush}}" />
+                                    </Button>
+
+                                    <Button Grid.Column="3"
+                                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                            Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="4,2" VerticalAlignment="Center">
+                                        <TextBlock FontSize="13">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="☆" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                            <Setter Property="Text" Value="★" />
+                                                            <Setter Property="Foreground" Value="#FBBF24" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+
+                <!-- TAB 1: Custom Profiles & JSON Import/Export -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActiveNavIndex}" Value="1">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <UniformGrid Grid.Row="0" Columns="3" Margin="0,0,0,8">
+                        <Button Style="{StaticResource ActionChipButton}" Margin="0,0,3,0"
+                                Command="{Binding AddCustomProfileCommand}"
+                                Content="{DynamicResource Str_AddProfile}" />
+                        <Button Style="{StaticResource ActionChipButton}" Margin="3,0,3,0"
+                                Command="{Binding ImportProfilesCommand}"
+                                Content="{DynamicResource Str_ImportJson}" />
+                        <Button Style="{StaticResource ActionChipButton}" Margin="3,0,0,0"
+                                Command="{Binding ExportProfilesCommand}"
+                                Content="{DynamicResource Str_ExportJson}" />
+                    </UniformGrid>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding CustomProfiles}"
+                             SelectedItem="{Binding SelectedPreset}"
+                             Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Margin" Value="0,0,0,6" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border Background="{DynamicResource BgSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                    BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                                <ContentPresenter />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{Binding SummaryIpDisplay}" FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource ActionChipButton}" Content="Edit" Padding="8,4" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.EditCustomProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Style="{StaticResource ActionChipButton}" Content="Delete" Padding="8,4"
+                                                Command="{Binding DataContext.DeleteCustomProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+
+                <!-- TAB 2: Settings, Backup Restore, Language & Updates -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActiveNavIndex}" Value="2">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+
+                    <StackPanel>
+                        <Border Background="{DynamicResource BgSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                BorderThickness="1" CornerRadius="9" Padding="10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource Str_StartWithWindows}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <CheckBox Style="{StaticResource DarkToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding StartWithWindows}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource Str_StartMinimized}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <CheckBox Style="{StaticResource DarkToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding StartMinimized}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource Str_AutoApply}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <CheckBox Style="{StaticResource DarkToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding AutoApplyLastDns}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource Str_AutoUpdate}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <CheckBox Style="{StaticResource DarkToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding CheckUpdatesOnLaunch}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource Str_ThemeLabel}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="Dark" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <CheckBox Style="{StaticResource DarkToggleSwitch}" IsChecked="{Binding IsDarkTheme}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="{DynamicResource Str_LanguageLabel}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="EN / فارسی" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <CheckBox Style="{StaticResource DarkToggleSwitch}" IsChecked="{Binding IsPersianLanguage}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,6">
+                            <Button Style="{StaticResource ActionChipButton}" Margin="0,0,4,0"
+                                    Command="{Binding RestoreBackupCommand}"
+                                    Content="{DynamicResource Str_RestoreBackup}" />
+                            <Button Style="{StaticResource ActionChipButton}" Margin="4,0,0,0"
+                                    Command="{Binding CheckForUpdatesCommand}"
+                                    Content="{DynamicResource Str_CheckUpdatesNow}" />
+                        </UniformGrid>
+
+                        <Button Style="{StaticResource ActionChipButton}"
+                                Visibility="{Binding UpdateBannerText, Converter={StaticResource NullToVis}}"
+                                Command="{Binding OpenReleaseUrlCommand}"
+                                Content="{Binding UpdateBannerText}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 6. Mini Terminal-Style Live Log Panel -->
+            <Border Grid.Row="5"
+                    Background="{DynamicResource TerminalBgBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="9" Padding="8,6">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,4">
+                        <TextBlock Text="ORACLE TERMINAL"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="9.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <Button HorizontalAlignment="Right"
+                                Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                Command="{Binding CopyLogsCommand}">
+                            <TextBlock Text="{DynamicResource Str_CopyLogs}"
+                                       FontSize="10" Foreground="{DynamicResource AccentBrush}" />
+                        </Button>
+                    </Grid>
+
+                    <ListBox x:Name="LogListBox"
+                             Grid.Row="1"
+                             FlowDirection="LeftToRight"
+                             ItemsSource="{Binding LogEntries}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0,1" />
+                                <Setter Property="Focusable" Value="False" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding FormattedLine}"
+                                           FontFamily="{StaticResource MonoFont}"
+                                           FontSize="10"
+                                           TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{Binding Level, Converter={StaticResource LogLevelToBrush}}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,6 @@
+{
+  "name": "Oracle DNS Changer",
+  "description": "Production-quality .NET 8 WPF DNS Changer for Windows 10/11 with DoH, latency benchmarking, Persian/English RTL support, and interactive repository explorer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
