@@ -2,7 +2,7 @@
 #define MyAppName "Oracle DNS Changer"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "Oracle Contributors"
-#define MyAppURL "https://github.com/oracle-dns/oracle"
+#define MyAppURL "https://github.com/StellarOracle/Oracle-Dns"
 #define MyAppExeName "Oracle.exe"
 
 [Setup]

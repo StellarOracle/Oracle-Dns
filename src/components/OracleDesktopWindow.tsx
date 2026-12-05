@@ -93,6 +93,14 @@ export function OracleDesktopWindow({
   const [isBenchmarking, setIsBenchmarking] = useState(false);
   const [testingIds, setTestingIds] = useState<Record<string, boolean>>({});
   const [copiedLogs, setCopiedLogs] = useState(false);
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+  const [updateBanner, setUpdateBanner] = useState<{
+    version: string;
+    downloadUrl: string | null;
+    assetName: string | null;
+    releaseUrl: string;
+  } | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
 
   const [showEditor, setShowEditor] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -232,6 +240,102 @@ export function OracleDesktopWindow({
   const handleRestoreBackup = () => {
     setAdapters(INITIAL_ADAPTERS);
     appendLog('success', 'Restored original DNS backup settings');
+  };
+
+  const handleCheckUpdates = async () => {
+    if (isCheckingUpdate || downloadProgress !== null) return;
+    setIsCheckingUpdate(true);
+    appendLog('info', 'Checking GitHub Releases...');
+
+    try {
+      let releaseData: {
+        tag_name?: string;
+        html_url?: string;
+        assets?: Array<{ name?: string; browser_download_url?: string }>;
+      } | null = null;
+
+      const latestRes = await fetch(
+        'https://api.github.com/repos/StellarOracle/Oracle-Dns/releases/latest',
+        { headers: { Accept: 'application/vnd.github+json' } }
+      );
+
+      if (latestRes.status === 404) {
+        const listRes = await fetch(
+          'https://api.github.com/repos/StellarOracle/Oracle-Dns/releases?per_page=1',
+          { headers: { Accept: 'application/vnd.github+json' } }
+        );
+        if (!listRes.ok) {
+          appendLog('warning', 'Unable to reach GitHub Releases.');
+          return;
+        }
+        const list = (await listRes.json()) as Array<typeof releaseData>;
+        if (!Array.isArray(list) || list.length === 0) {
+          setUpdateBanner(null);
+          appendLog('info', 'No releases published on GitHub yet.');
+          return;
+        }
+        releaseData = list[0];
+      } else if (!latestRes.ok) {
+        appendLog('warning', 'Unable to reach GitHub Releases.');
+        return;
+      } else {
+        releaseData = await latestRes.json();
+      }
+
+      const rawTag = (releaseData?.tag_name ?? '1.0.0').replace(/^v/i, '').trim();
+      const currentParts = [1, 0, 0];
+      const latestParts = rawTag.split('-')[0].split('.').map((n) => Number.parseInt(n, 10) || 0);
+      const isNewer =
+        latestParts[0] > currentParts[0] ||
+        (latestParts[0] === currentParts[0] && (latestParts[1] ?? 0) > currentParts[1]) ||
+        (latestParts[0] === currentParts[0] &&
+          (latestParts[1] ?? 0) === currentParts[1] &&
+          (latestParts[2] ?? 0) > currentParts[2]);
+
+      const assets = releaseData?.assets ?? [];
+      const exeAsset =
+        assets.find((a) => a.name?.toLowerCase() === 'oracle.exe') ??
+        assets.find((a) => a.name?.toLowerCase().endsWith('.exe'));
+
+      if (isNewer) {
+        setUpdateBanner({
+          version: rawTag,
+          downloadUrl: exeAsset?.browser_download_url ?? null,
+          assetName: exeAsset?.name ?? null,
+          releaseUrl: releaseData?.html_url ?? 'https://github.com/StellarOracle/Oracle-Dns/releases',
+        });
+        appendLog('success', `New version available: v${rawTag}`);
+      } else {
+        setUpdateBanner(null);
+        appendLog('success', 'Oracle v1.0.0 is up to date');
+      }
+    } catch {
+      appendLog('warning', 'Unable to reach GitHub Releases.');
+    } finally {
+      setIsCheckingUpdate(false);
+    }
+  };
+
+  const handleDownloadUpdate = () => {
+    if (!updateBanner || downloadProgress !== null) return;
+
+    if (updateBanner.downloadUrl) {
+      setDownloadProgress(15);
+      appendLog('info', `Downloading ${updateBanner.assetName ?? 'update'}...`);
+      const a = document.createElement('a');
+      a.href = updateBanner.downloadUrl;
+      a.download = updateBanner.assetName ?? `Oracle-v${updateBanner.version}.exe`;
+      a.rel = 'noopener noreferrer';
+      a.click();
+      window.setTimeout(() => setDownloadProgress(100), 300);
+      window.setTimeout(() => {
+        setDownloadProgress(null);
+        appendLog('success', `Download started for ${updateBanner.assetName ?? `v${updateBanner.version}`}`);
+      }, 900);
+      return;
+    }
+
+    appendLog('info', `Release page: ${updateBanner.releaseUrl}`);
   };
 
   const handleCopyLogs = async () => {
@@ -853,12 +957,38 @@ export function OracleDesktopWindow({
               </button>
               <button
                 type="button"
-                onClick={() => appendLog('success', 'Oracle v1.0.0 is up to date (GitHub Releases)')}
-                className="py-2 px-2 rounded-lg border border-[#202634] bg-[#151922] text-[11px] font-medium text-[#F3F5F8] hover:border-[#38BDF8] cursor-pointer"
+                onClick={handleCheckUpdates}
+                disabled={isCheckingUpdate}
+                className="py-2 px-2 rounded-lg border border-[#202634] bg-[#151922] text-[11px] font-medium text-[#F3F5F8] hover:border-[#38BDF8] disabled:opacity-50 cursor-pointer"
               >
-                {t.checkUpdates}
+                {isCheckingUpdate ? 'Checking...' : t.checkUpdates}
               </button>
             </div>
+
+            {updateBanner && (
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={handleDownloadUpdate}
+                  disabled={downloadProgress !== null}
+                  className="w-full py-2 px-2.5 rounded-lg border border-[#38BDF8] bg-[#151922] text-[11px] font-semibold text-[#F3F5F8] hover:bg-[#1C222E] disabled:opacity-60 cursor-pointer"
+                >
+                  {downloadProgress !== null
+                    ? `Downloading ${updateBanner.assetName ?? 'update'}... ${downloadProgress}%`
+                    : updateBanner.downloadUrl
+                      ? `Download & Install v${updateBanner.version}`
+                      : `Update v${updateBanner.version} available`}
+                </button>
+                {downloadProgress !== null && (
+                  <div className="h-1 w-full rounded-full bg-[#151922] overflow-hidden">
+                    <div
+                      className="h-full bg-[#38BDF8] transition-all duration-200"
+                      style={{ width: `${downloadProgress}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

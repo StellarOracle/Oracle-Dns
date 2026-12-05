@@ -66,9 +66,22 @@ public interface ITrayService : IDisposable
     void ShowBalloon(string title, string message);
 }
 
-public sealed record UpdateCheckResult(bool IsUpdateAvailable, string LatestVersion, string ReleaseUrl);
+public sealed record UpdateCheckResult(
+    bool IsUpdateAvailable,
+    string LatestVersion,
+    string ReleaseUrl,
+    string? DownloadUrl = null,
+    string? AssetName = null,
+    bool IsInstallerAsset = false,
+    string? StatusMessage = null);
 
 public interface IUpdateService
 {
     Task<UpdateCheckResult?> CheckForUpdatesAsync(string currentVersion, CancellationToken ct = default);
+    Task<string> DownloadUpdateAsync(
+        string downloadUrl,
+        string fileName,
+        IProgress<int>? progress = null,
+        CancellationToken ct = default);
+    void ApplyDownloadedUpdateAndRestart(string downloadedFilePath, bool isInstallerAsset);
 }

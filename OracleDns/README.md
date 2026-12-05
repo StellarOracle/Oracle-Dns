@@ -35,7 +35,7 @@
 ---
 
 ## Installation
-1. Download `Oracle.exe` (or `OracleDns-Setup-x.y.z-win-x64.exe`) from the [Releases](https://github.com/oracle-dns/oracle/releases) page.
+1. Download `Oracle.exe` (or `OracleDns-Setup-x.y.z-win-x64.exe`) from the [Releases](https://github.com/StellarOracle/Oracle-Dns/releases) page.
 2. Run as **Administrator** (required by Windows to update adapter DNS settings).
 
 ---
@@ -48,8 +48,8 @@
 
 ### Clone, Test & Publish Single-File `.exe`
 ```powershell
-git clone https://github.com/oracle-dns/oracle.git
-cd oracle
+git clone https://github.com/StellarOracle/Oracle-Dns.git
+cd Oracle-Dns
 
 # Generate oracle.ico if needed
 ./src/OracleDns/Assets/icon-generator.ps1

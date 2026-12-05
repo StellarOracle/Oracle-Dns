@@ -41,12 +41,22 @@ public sealed class DnsValidationTests
     }
 
     [Theory]
-    [InlineData("https://github.com/oracle-dns/oracle/releases/tag/v1.0.0", true)]
-    [InlineData("http://github.com/oracle-dns/oracle/releases", false)]
+    [InlineData("https://github.com/StellarOracle/Oracle-Dns/releases/tag/v1.0.0", true)]
+    [InlineData("http://github.com/StellarOracle/Oracle-Dns/releases", false)]
     [InlineData("https://evil.example/payload.exe", false)]
     [InlineData("file:///C:/Windows/System32/cmd.exe", false)]
     public void IsValidGitHubReleaseUrl_RestrictsToHttpsGitHub(string input, bool expected)
     {
         Assert.Equal(expected, DnsValidator.IsValidGitHubReleaseUrl(input));
+    }
+
+    [Theory]
+    [InlineData("https://github.com/StellarOracle/Oracle-Dns/releases/download/v1.0.1/Oracle.exe", true)]
+    [InlineData("https://objects.githubusercontent.com/github-production-release-asset/123/Oracle.exe", true)]
+    [InlineData("http://objects.githubusercontent.com/Oracle.exe", false)]
+    [InlineData("https://evil.example/Oracle.exe", false)]
+    public void IsValidGitHubAssetUrl_AllowsTrustedHttpsGitHubDomains(string input, bool expected)
+    {
+        Assert.Equal(expected, DnsValidator.IsValidGitHubAssetUrl(input));
     }
 }

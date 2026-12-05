@@ -92,8 +92,25 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _updateUrl = string.Empty;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanClickUpdateBanner))]
+    private bool _isDownloadingUpdate;
+
+    public bool CanClickUpdateBanner => !IsDownloadingUpdate;
+
+    [ObservableProperty]
+    private int _updateDownloadProgress;
+
+    private string? _updateDownloadUrl;
+    private string? _updateAssetName;
+    private bool _updateIsInstaller;
+
     public bool IsWindows11 => _dnsService.IsWindows11OrNewer();
-    public string AppVersion => "1.0.0";
+
+    public string AppVersion =>
+        System.Reflection.Assembly.GetExecutingAssembly().GetName().Version is { } v
+            ? $"{v.Major}.{v.Minor}.{v.Build}"
+            : "1.0.0";
 
     public MainViewModel(
         INetworkService networkService,
@@ -713,6 +730,8 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
     {
+        if (IsDownloadingUpdate) return;
+
         _logService.Info("Checking GitHub Releases...");
         var result = await _updateService.CheckForUpdatesAsync(AppVersion);
         if (result is null)
@@ -721,22 +740,73 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (!string.IsNullOrWhiteSpace(result.StatusMessage))
+        {
+            UpdateBannerText = string.Empty;
+            _updateDownloadUrl = null;
+            _updateAssetName = null;
+            _logService.Info(result.StatusMessage);
+            return;
+        }
+
         if (result.IsUpdateAvailable)
         {
-            UpdateBannerText = $"Update v{result.LatestVersion} available";
+            _updateDownloadUrl = result.DownloadUrl;
+            _updateAssetName = result.AssetName;
+            _updateIsInstaller = result.IsInstallerAsset;
             UpdateUrl = result.ReleaseUrl;
+            UpdateBannerText = !string.IsNullOrWhiteSpace(result.DownloadUrl)
+                ? $"Download & Install v{result.LatestVersion}"
+                : $"Update v{result.LatestVersion} available (GitHub)";
             _logService.Success($"New version available: v{result.LatestVersion}");
         }
         else
         {
             UpdateBannerText = string.Empty;
+            _updateDownloadUrl = null;
+            _updateAssetName = null;
             _logService.Success($"Oracle v{AppVersion} is up to date");
         }
     }
 
     [RelayCommand]
-    private void OpenReleaseUrl()
+    private async Task InstallOrOpenUpdateAsync()
     {
+        if (IsDownloadingUpdate) return;
+
+        if (!string.IsNullOrWhiteSpace(_updateDownloadUrl) && !string.IsNullOrWhiteSpace(_updateAssetName))
+        {
+            IsDownloadingUpdate = true;
+            UpdateDownloadProgress = 0;
+            var previousBanner = UpdateBannerText;
+            var assetName = _updateAssetName;
+            UpdateBannerText = $"Downloading {assetName}... 0%";
+            _logService.Info($"Downloading {assetName}...");
+
+            try
+            {
+                var progress = new Progress<int>(pct =>
+                {
+                    UpdateDownloadProgress = pct;
+                    UpdateBannerText = $"Downloading {assetName}... {pct}%";
+                });
+
+                var filePath = await _updateService.DownloadUpdateAsync(_updateDownloadUrl, assetName, progress);
+                _logService.Success("Download complete. Installing update and restarting...");
+                _updateService.ApplyDownloadedUpdateAndRestart(filePath, _updateIsInstaller);
+            }
+            catch (Exception ex)
+            {
+                UpdateBannerText = previousBanner;
+                _logService.Error($"Update download failed: {ex.Message}");
+            }
+            finally
+            {
+                IsDownloadingUpdate = false;
+            }
+            return;
+        }
+
         if (!DnsValidator.IsValidGitHubReleaseUrl(UpdateUrl)) return;
         Process.Start(new ProcessStartInfo(UpdateUrl.Trim()) { UseShellExecute = true });
     }
@@ -748,9 +818,14 @@ public partial class MainViewModel : ObservableObject
         {
             System.Windows.Application.Current?.Dispatcher.Invoke(() =>
             {
-                UpdateBannerText = $"v{result.LatestVersion} available";
+                _updateDownloadUrl = result.DownloadUrl;
+                _updateAssetName = result.AssetName;
+                _updateIsInstaller = result.IsInstallerAsset;
                 UpdateUrl = result.ReleaseUrl;
-                _logService.Info($"Update v{result.LatestVersion} available on GitHub.");
+                UpdateBannerText = !string.IsNullOrWhiteSpace(result.DownloadUrl)
+                    ? $"Download & Install v{result.LatestVersion}"
+                    : $"Update v{result.LatestVersion} available (GitHub)";
+                _logService.Info($"Update v{result.LatestVersion} available — open Settings to download & install.");
             });
         }
     }

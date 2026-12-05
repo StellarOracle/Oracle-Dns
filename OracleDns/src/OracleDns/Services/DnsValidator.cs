@@ -67,6 +67,22 @@ public static partial class DnsValidator
                 uri.Host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase));
     }
 
+    public static bool IsValidGitHubAssetUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        var trimmed = value.Trim();
+        if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri))
+            return false;
+
+        return uri.Scheme == Uri.UriSchemeHttps &&
+               (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host.Equals("githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
+                uri.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
+    }
+
     [GeneratedRegex(@"^(\d{1,3}\.){3}\d{1,3}$")]
     private static partial Regex StrictIpv4Regex();
 }
