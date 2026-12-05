@@ -69,4 +69,12 @@ public sealed class LogService : ILogService
             return string.Join(Environment.NewLine, _entries.Select(e => e.FormattedLine));
         }
     }
+
+    public void Clear()
+    {
+        lock (_sync)
+        {
+            _entries.Clear();
+        }
+    }
 }

@@ -28,6 +28,7 @@
     <sys:String x:Key="Str_ExportJson">Export</sys:String>
     <sys:String x:Key="Str_RestoreBackup">Restore Backup</sys:String>
     <sys:String x:Key="Str_CopyLogs">Copy</sys:String>
+    <sys:String x:Key="Str_ClearLogs">Clear</sys:String>
     <sys:String x:Key="Str_StartWithWindows">Start with Windows</sys:String>
     <sys:String x:Key="Str_StartMinimized">Start minimized to tray</sys:String>
     <sys:String x:Key="Str_AutoApply">Auto-apply last DNS on launch</sys:String>

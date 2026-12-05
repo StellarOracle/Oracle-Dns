@@ -15,4 +15,5 @@ public sealed class AppSettings
     public string? LastPresetId { get; set; }
     public List<DnsPreset> CustomProfiles { get; set; } = [];
     public List<string> FavoritePresetIds { get; set; } = ["cloudflare", "shecan"];
+    public List<string> HiddenBuiltInPresetIds { get; set; } = [];
 }

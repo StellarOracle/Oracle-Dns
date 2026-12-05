@@ -60,6 +60,7 @@ const COPY = {
   restoreBackup: 'Restore Backup',
   checkUpdates: 'Check Updates',
   copyLogs: 'Copy',
+  clearLogs: 'Clear',
   startWin: 'Start with Windows',
   startMin: 'Start minimized to tray',
   autoApply: 'Auto-apply last DNS on launch',
@@ -133,7 +134,7 @@ export function OracleDesktopWindow({
   };
 
   const selectedAdapter = adapters.find((a) => a.id === selectedAdapterId) ?? adapters[0];
-  const selectedPreset = presets.find((p) => p.id === internalPresetId) ?? presets[0];
+  const selectedPreset = presets.find((p) => p.id === internalPresetId) ?? presets[0] ?? null;
   const isConnected = !selectedAdapter.isDhcp && selectedAdapter.currentIpv4Dns.length > 0;
 
   const appendLog = (level: LogLine['level'], message: string) => {
@@ -339,6 +340,7 @@ export function OracleDesktopWindow({
   };
 
   const handleCopyLogs = async () => {
+    if (logs.length === 0) return;
     const text = logs
       .map((l) => {
         const glyph = l.level === 'success' ? '✔' : l.level === 'warning' ? '!' : l.level === 'error' ? '✖' : '•';
@@ -352,6 +354,10 @@ export function OracleDesktopWindow({
     }
     setCopiedLogs(true);
     window.setTimeout(() => setCopiedLogs(false), 1500);
+  };
+
+  const handleClearLogs = () => {
+    setLogs([]);
   };
 
   const openAddProfile = () => {
@@ -436,12 +442,21 @@ export function OracleDesktopWindow({
     setShowEditor(false);
   };
 
+  const handleDeletePreset = (preset: DnsPresetItem) => {
+    setPresets((prev) => {
+      const next = prev.filter((p) => p.id !== preset.id);
+      if (internalPresetId === preset.id) {
+        const fallbackId = next[0]?.id ?? '';
+        setInternalPresetId(fallbackId);
+        onSelectPreset?.(fallbackId);
+      }
+      return next;
+    });
+    appendLog('info', `Deleted DNS '${preset.name}'`);
+  };
+
   const handleDeleteProfile = (profile: DnsPresetItem) => {
-    setPresets((prev) => prev.filter((p) => p.id !== profile.id));
-    if (internalPresetId === profile.id) {
-      selectPreset('cloudflare');
-    }
-    appendLog('info', `Deleted profile '${profile.name}'`);
+    handleDeletePreset(profile);
   };
 
   const handleExportJson = () => {
@@ -817,6 +832,16 @@ export function OracleDesktopWindow({
                     >
                       <Star className={`w-3.5 h-3.5 ${preset.isFavorite ? 'fill-amber-400 text-amber-400' : ''}`} />
                     </button>
+
+                    <button
+                      type="button"
+                      aria-label={`Delete ${preset.name}`}
+                      title="Delete DNS"
+                      onClick={() => handleDeletePreset(preset)}
+                      className="p-0.5 text-[#636D80] hover:text-rose-400 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 );
               })}
@@ -994,17 +1019,28 @@ export function OracleDesktopWindow({
       </div>
 
       {/* 6. Sleek Inset Activity Dock */}
-      <div className="h-[80px] rounded-[10px] bg-[#0A0C10] border border-[#1E2432] px-3 py-2 flex flex-col shrink-0">
+      <div className="h-[112px] rounded-[10px] bg-[#0A0C10] border border-[#1E2432] px-3 py-2 flex flex-col shrink-0">
         <div className="flex items-center justify-between mb-1">
           <span className="text-[10px] font-semibold text-[#636D80]">{t.activityTitle}</span>
-          <button
-            type="button"
-            onClick={handleCopyLogs}
-            className="flex items-center gap-1 text-[10px] font-semibold text-[#38BDF8] hover:text-sky-300 cursor-pointer"
-          >
-            {copiedLogs ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-            <span>{t.copyLogs}</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleClearLogs}
+              aria-label="Clear activity logs"
+              className="flex items-center gap-1 text-[10px] font-semibold text-[#9AA4B5] hover:text-rose-400 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>{t.clearLogs}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyLogs}
+              className="flex items-center gap-1 text-[10px] font-semibold text-[#38BDF8] hover:text-sky-300 cursor-pointer"
+            >
+              {copiedLogs ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+              <span>{t.copyLogs}</span>
+            </button>
+          </div>
         </div>
         <div
           ref={terminalScrollRef}

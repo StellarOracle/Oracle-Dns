@@ -203,6 +203,8 @@ public partial class MainViewModel : ObservableObject
 
         foreach (var builtIn in PresetCatalog.GetBuiltInPresets())
         {
+            if (_settings.HiddenBuiltInPresetIds.Contains(builtIn.Id))
+                continue;
             builtIn.IsFavorite = _settings.FavoritePresetIds.Contains(builtIn.Id);
             AllPresets.Add(builtIn);
         }
@@ -623,16 +625,34 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void DeleteCustomProfile(DnsPreset? profile)
+    private void DeletePreset(DnsPreset? preset)
     {
-        if (profile is null || !profile.IsCustom) return;
+        if (preset is null) return;
 
-        _settings.CustomProfiles.RemoveAll(p => p.Id == profile.Id);
+        if (preset.IsCustom)
+        {
+            _settings.CustomProfiles.RemoveAll(p => p.Id == preset.Id);
+        }
+        else if (!_settings.HiddenBuiltInPresetIds.Contains(preset.Id))
+        {
+            _settings.HiddenBuiltInPresetIds.Add(preset.Id);
+        }
+
+        _settings.FavoritePresetIds.Remove(preset.Id);
+
+        var wasSelected = SelectedPreset?.Id == preset.Id;
         _ = _settingsService.SaveSettingsAsync(_settings);
         RebuildPresetCatalog();
-        _logService.Info($"Deleted profile '{profile.Name}'");
+
+        if (wasSelected)
+            SelectedPreset = AllPresets.FirstOrDefault();
+
+        _logService.Info($"Deleted DNS '{preset.Name}'");
         SyncTrayMenu();
     }
+
+    [RelayCommand]
+    private void DeleteCustomProfile(DnsPreset? profile) => DeletePreset(profile);
 
     [RelayCommand]
     private async Task ExportProfilesAsync()
@@ -725,6 +745,13 @@ public partial class MainViewModel : ObservableObject
         {
             _logService.Error($"Clipboard error: {ex.Message}");
         }
+    }
+
+    [RelayCommand]
+    private void ClearLogs()
+    {
+        _logService.Clear();
+        LogEntries.Clear();
     }
 
     [RelayCommand]

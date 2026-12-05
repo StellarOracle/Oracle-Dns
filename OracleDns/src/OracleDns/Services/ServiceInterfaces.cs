@@ -12,6 +12,7 @@ public interface ILogService
     void Warning(string message) => Log(LogLevel.Warning, message);
     void Error(string message) => Log(LogLevel.Error, message);
     string ExportAllText();
+    void Clear();
     string LogFilePath { get; }
 }
 

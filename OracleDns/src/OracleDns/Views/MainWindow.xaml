@@ -448,7 +448,7 @@
                 <RowDefinition Height="Auto" />   <!-- Centered Power Hero -->
                 <RowDefinition Height="Auto" />   <!-- Segmented Action Bar + Underline Nav -->
                 <RowDefinition Height="*" />      <!-- Active List / Profiles / Settings -->
-                <RowDefinition Height="76" />     <!-- Sleek Inset Terminal Dock -->
+                <RowDefinition Height="110" />    <!-- Sleek Inset Terminal Dock -->
             </Grid.RowDefinitions>
 
             <!-- 1. Custom Draggable Title Bar (Single Theme — Language & Window Controls Only) -->
@@ -795,6 +795,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
                                         <Border Grid.Column="0" Width="3" Height="22" CornerRadius="1.5"
@@ -845,6 +846,31 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
+                                        </Button>
+
+                                        <Button Grid.Column="4"
+                                                Style="{StaticResource GhostIconButton}"
+                                                ToolTip="Delete DNS"
+                                                Command="{Binding DataContext.DeletePresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                VerticalAlignment="Center">
+                                            <Path Data="M 2,3 L 10,3 M 4.5,3 L 4.5,1.5 L 7.5,1.5 L 7.5,3 M 3,3 L 3.5,10.5 L 8.5,10.5 L 9,3"
+                                                  Width="12" Height="12"
+                                                  StrokeThickness="1.2"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Setter Property="Stroke" Value="{DynamicResource TextMutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                                                                <Setter Property="Stroke" Value="{DynamicResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
                                         </Button>
                                     </Grid>
                                 </DataTemplate>
@@ -1026,15 +1052,27 @@
                     <Grid Grid.Row="0" Margin="0,0,0,3">
                         <TextBlock Text="Activity"
                                    FontSize="10" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextMutedBrush}" />
-                        <Button HorizontalAlignment="Right"
-                                Style="{StaticResource GhostIconButton}"
-                                Padding="4,1"
-                                Command="{Binding CopyLogsCommand}">
-                            <TextBlock Text="{DynamicResource Str_CopyLogs}"
-                                       FontSize="10" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource AccentBrush}" />
-                        </Button>
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostIconButton}"
+                                    Padding="5,1"
+                                    Margin="0,0,4,0"
+                                    ToolTip="Clear activity logs"
+                                    Command="{Binding ClearLogsCommand}">
+                                <TextBlock Text="{DynamicResource Str_ClearLogs}"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Button>
+                            <Button Style="{StaticResource GhostIconButton}"
+                                    Padding="5,1"
+                                    ToolTip="Copy logs to clipboard"
+                                    Command="{Binding CopyLogsCommand}">
+                                <TextBlock Text="{DynamicResource Str_CopyLogs}"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentBrush}" />
+                            </Button>
+                        </StackPanel>
                     </Grid>
 
                     <ListBox x:Name="LogListBox"
