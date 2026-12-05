@@ -15,10 +15,8 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 }
 
-# 2. Generate application icon if missing
-if (-not (Test-Path "src\OracleDns\Assets\oracle.ico")) {
-    & ".\src\OracleDns\Assets\icon-generator.ps1"
-}
+# 2. Generate application icon
+& ".\src\OracleDns\Assets\icon-generator.ps1"
 
 # 3. Run unit tests
 Write-Host "Running unit tests..." -ForegroundColor Cyan
@@ -31,8 +29,6 @@ dotnet publish src\OracleDns\OracleDns.csproj `
     -r win-x64 `
     --self-contained true `
     -p:PublishSingleFile=true `
-    -p:PublishTrimmed=true `
-    -p:TrimMode=partial `
     -o publish\win-x64
 
 Write-Host "Built standalone executable: publish\win-x64\Oracle.exe" -ForegroundColor Green

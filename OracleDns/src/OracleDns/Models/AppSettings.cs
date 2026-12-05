@@ -1,17 +1,10 @@
 namespace OracleDns.Models;
 
-public enum AppLanguage
-{
-    English,
-    Persian
-}
-
 /// <summary>
 /// Persisted user preferences and custom DNS profiles stored in %AppData%\OracleDns\settings.json.
 /// </summary>
 public sealed class AppSettings
 {
-    public AppLanguage Language { get; set; } = AppLanguage.English;
     public bool StartWithWindows { get; set; }
     public bool StartMinimized { get; set; }
     public bool MinimizeToTray { get; set; } = true;

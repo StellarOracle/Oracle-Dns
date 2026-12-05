@@ -69,9 +69,6 @@ public partial class MainViewModel : ObservableObject
     private string _searchQuery = string.Empty;
 
     [ObservableProperty]
-    private bool _isPersianLanguage;
-
-    [ObservableProperty]
     private bool _enableDoh;
 
     [ObservableProperty]
@@ -97,8 +94,6 @@ public partial class MainViewModel : ObservableObject
 
     public bool IsWindows11 => _dnsService.IsWindows11OrNewer();
     public string AppVersion => "1.0.0";
-
-    public event EventHandler<bool>? LanguageChanged;
 
     public MainViewModel(
         INetworkService networkService,
@@ -134,14 +129,11 @@ public partial class MainViewModel : ObservableObject
         try
         {
             _settings = await _settingsService.LoadSettingsAsync();
-            IsPersianLanguage = _settings.Language == AppLanguage.Persian;
             EnableDoh = _settings.EnableDoh;
             StartWithWindows = _settings.StartWithWindows;
             StartMinimized = _settings.StartMinimized;
             AutoApplyLastDns = _settings.AutoApplyLastDns;
             CheckUpdatesOnLaunch = _settings.CheckForUpdatesOnLaunch;
-
-            LanguageChanged?.Invoke(this, IsPersianLanguage);
 
             RebuildPresetCatalog();
             await RefreshAdaptersAsync();
@@ -258,15 +250,6 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    partial void OnIsPersianLanguageChanged(bool value)
-    {
-        LanguageChanged?.Invoke(this, value);
-        if (_isInitializing) return;
-        _settings.Language = value ? AppLanguage.Persian : AppLanguage.English;
-        _ = _settingsService.SaveSettingsAsync(_settings);
-        EvaluateConnectionState();
-    }
-
     partial void OnEnableDohChanged(bool value)
     {
         if (_isInitializing) return;
@@ -345,14 +328,14 @@ public partial class MainViewModel : ObservableObject
         if (SelectedAdapter is null)
         {
             IsConnected = false;
-            StatusBadgeText = IsPersianLanguage ? "کارت شبکه یافت نشد" : "NO ADAPTER";
+            StatusBadgeText = "NO ADAPTER";
             return;
         }
 
         if (SelectedAdapter.IsDhcpDns || SelectedAdapter.CurrentIpv4Dns.Count == 0)
         {
             IsConnected = false;
-            StatusBadgeText = IsPersianLanguage ? "خودکار (DHCP)" : "AUTOMATIC (DHCP)";
+            StatusBadgeText = "AUTOMATIC (DHCP)";
         }
         else
         {
@@ -364,11 +347,11 @@ public partial class MainViewModel : ObservableObject
             if (matchingPreset is not null)
             {
                 SelectedPreset = matchingPreset;
-                StatusBadgeText = IsPersianLanguage ? $"متصل · {matchingPreset.Name}" : $"CONNECTED · {matchingPreset.Name}";
+                StatusBadgeText = $"CONNECTED · {matchingPreset.Name}";
             }
             else
             {
-                StatusBadgeText = IsPersianLanguage ? $"فعال · {primary}" : $"ACTIVE · {primary}";
+                StatusBadgeText = $"ACTIVE · {primary}";
             }
         }
 

@@ -45,8 +45,6 @@ public partial class App : System.Windows.Application
             updateService,
             logService);
 
-        _mainViewModel.LanguageChanged += (_, isPersian) => ApplyLanguage(isPersian);
-
         _mainWindow = new MainWindow(_mainViewModel, () => _isExiting);
         MainWindow = _mainWindow;
 
@@ -85,24 +83,6 @@ public partial class App : System.Windows.Application
         _trayService?.Dispose();
         _mainWindow?.Close();
         Shutdown(0);
-    }
-
-    private void ApplyLanguage(bool isPersian)
-    {
-        var langUri = new Uri(
-            isPersian ? "Resources/Localization/Strings.fa.xaml" : "Resources/Localization/Strings.en.xaml",
-            UriKind.Relative);
-        ReplaceMergedDictionary(1, langUri);
-    }
-
-    private void ReplaceMergedDictionary(int index, Uri sourceUri)
-    {
-        var merged = Resources.MergedDictionaries;
-        var dict = new ResourceDictionary { Source = sourceUri };
-        if (merged.Count > index)
-            merged[index] = dict;
-        else
-            merged.Add(dict);
     }
 
     protected override void OnExit(ExitEventArgs e)

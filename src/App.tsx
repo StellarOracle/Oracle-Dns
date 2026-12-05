@@ -3,6 +3,7 @@ import { Check, Download } from 'lucide-react';
 import { OracleDesktopWindow } from './components/OracleDesktopWindow';
 import { SourceExplorer } from './components/SourceExplorer';
 import { BuildGuide } from './components/BuildGuide';
+import { OracleLogo } from './components/OracleLogo';
 import { BUILT_IN_PRESETS } from './utils/dnsLogic';
 import { buildZipBytes } from './utils/zipBuilder';
 import { REPO_FILES } from './data/repoFiles';
@@ -49,9 +50,10 @@ export default function App() {
               e.preventDefault();
               setView('preview');
             }}
-            className="font-display text-lg font-bold tracking-tight text-[#F3F5F8] whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#F3F5F8] whitespace-nowrap shrink-0"
           >
-            Oracle
+            <OracleLogo size={24} />
+            <span>Oracle</span>
           </a>
 
           <nav className="flex items-center gap-6 text-sm font-medium">
@@ -107,7 +109,7 @@ export default function App() {
                 </h1>
                 <p className="text-sm text-[#9AA4B5] mt-2 leading-relaxed max-w-2xl">
                   Built with C# 12, .NET 8, and WPF using CommunityToolkit.Mvvm. Crafted around a single
-                  Obsidian Graphite dark theme with Persian RTL support, Windows 11 DoH encryption, latency
+                  Obsidian Graphite dark theme with Windows 11 DoH encryption, concurrent latency
                   benchmarking, and custom JSON profiles.
                 </p>
               </div>

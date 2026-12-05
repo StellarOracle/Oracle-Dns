@@ -9,8 +9,7 @@
         AllowsTransparency="True"
         Background="Transparent"
         WindowStartupLocation="CenterScreen"
-        FontFamily="{StaticResource UiFont}"
-        FlowDirection="{Binding IsPersianLanguage, Converter={StaticResource BoolToFlow}}">
+        FontFamily="{StaticResource UiFont}">
 
     <Window.Resources>
         <Style x:Key="TitleIconButton" TargetType="Button">
@@ -227,37 +226,27 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Viewbox Width="18" Height="18">
+                    <Viewbox Width="19" Height="19">
                         <Canvas Width="24" Height="24">
-                            <Path Data="M2,12 C5,6.8 8.5,5 12,5 C15.5,5 19,6.8 22,12 C19,17.2 15.5,19 12,19 C8.5,19 5,17.2 2,12 Z"
-                                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" />
-                            <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6"
+                            <Path Data="M6,7.7 A7.2,7.2 0 0 1 18,7.7"
+                                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.1"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            <Path Data="M18,16.3 A7.2,7.2 0 0 1 6,16.3"
+                                  Stroke="{DynamicResource ConnectedBrush}" StrokeThickness="2.1"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            <Polygon Points="12,8.5 15.5,12 12,15.5 8.5,12"
                                      Fill="{DynamicResource AccentBrush}" />
+                            <Ellipse Canvas.Left="11" Canvas.Top="11" Width="2" Height="2"
+                                     Fill="{DynamicResource TerminalBgBrush}" />
                         </Canvas>
                     </Viewbox>
                     <TextBlock Text="{DynamicResource Str_AppTitle}"
+                               FontFamily="{StaticResource DisplayFont}"
                                Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontSize="13.5" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                               FontSize="14" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource TitleIconButton}"
-                            Width="Auto" Padding="7,0" Margin="0,0,4,0"
-                            ToolTip="Switch Language (EN / فارسی)"
-                            Click="ToggleLanguage_Click">
-                        <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="10.5" FontWeight="SemiBold">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="فا" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsPersianLanguage}" Value="True">
-                                            <Setter Property="Text" Value="EN" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Button>
                     <Button Style="{StaticResource TitleIconButton}"
                             ToolTip="Minimize to Tray"
                             Click="Minimize_Click">
@@ -418,7 +407,8 @@
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock Text="{Binding SelectedPreset.Name, FallbackValue='Select DNS'}"
-                               FontSize="14" FontWeight="Bold"
+                               FontFamily="{StaticResource DisplayFont}"
+                               FontSize="14.5" FontWeight="Bold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
                     <TextBlock Text=" · " Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding SelectedPreset.PrimaryIpv4, FallbackValue='—'}"
@@ -751,11 +741,6 @@
                                     <TextBlock Text="{DynamicResource Str_AutoUpdate}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
                                     <CheckBox Style="{StaticResource SleekToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding CheckUpdatesOnLaunch}" />
                                 </Grid>
-                                <Rectangle Height="1" Fill="{DynamicResource BorderSubtleBrush}" />
-                                <Grid Margin="0,7">
-                                    <TextBlock Text="{DynamicResource Str_LanguageLabel}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                                    <CheckBox Style="{StaticResource SleekToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding IsPersianLanguage}" />
-                                </Grid>
                             </StackPanel>
                         </Border>
 
@@ -822,10 +807,10 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding FormattedLine}"
+                                           ToolTip="{Binding FormattedLine}"
                                            FontFamily="{StaticResource MonoFont}"
                                            FontSize="9.8"
-                                           TextWrapping="NoWrap"
-                                           TextTrimming="CharacterEllipsis"
+                                           TextWrapping="Wrap"
                                            Foreground="{Binding Level, Converter={StaticResource LogLevelToBrush}}" />
                             </DataTemplate>
                         </ListBox.ItemTemplate>

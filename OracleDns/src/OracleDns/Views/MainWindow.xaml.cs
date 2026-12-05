@@ -59,11 +59,6 @@ public partial class MainWindow : Window
             DragMove();
     }
 
-    private void ToggleLanguage_Click(object sender, RoutedEventArgs e)
-    {
-        _viewModel.IsPersianLanguage = !_viewModel.IsPersianLanguage;
-    }
-
     private void Minimize_Click(object sender, RoutedEventArgs e) => Hide();
 
     private void Close_Click(object sender, RoutedEventArgs e) => Hide();

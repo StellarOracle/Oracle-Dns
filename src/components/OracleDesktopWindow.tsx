@@ -39,68 +39,34 @@ interface OracleDesktopWindowProps {
 }
 
 const COPY = {
-  en: {
-    appTitle: 'Oracle',
-    tabDns: 'DNS Servers',
-    tabProfiles: 'Profiles',
-    tabSettings: 'Settings',
-    findFastest: 'Fastest',
-    flush: 'Flush',
-    dhcp: 'DHCP',
-    verify: 'Verify',
-    dohShort: 'DoH',
-    all: 'All',
-    global: 'Global',
-    iran: 'Iran',
-    fav: 'Saved',
-    searchPlaceholder: 'Search DNS...',
-    addProfile: '+ Add Profile',
-    importJson: 'Import',
-    exportJson: 'Export',
-    restoreBackup: 'Restore Backup',
-    checkUpdates: 'Check Updates',
-    copyLogs: 'Copy',
-    startWin: 'Start with Windows',
-    startMin: 'Start minimized to tray',
-    autoApply: 'Auto-apply last DNS on launch',
-    autoUpdate: 'Check GitHub Releases on launch',
-    persianLang: 'Persian RTL (فارسی)',
-    connectedPrefix: 'CONNECTED',
-    dhcpStatus: 'AUTOMATIC (DHCP)',
-    activityTitle: 'Activity',
-    dnsLabel: 'DNS',
-  },
-  fa: {
-    appTitle: 'اوراکل',
-    tabDns: 'سرورها',
-    tabProfiles: 'پروفایل‌ها',
-    tabSettings: 'تنظیمات',
-    findFastest: 'سریع‌ترین',
-    flush: 'پاکسازی',
-    dhcp: 'DHCP',
-    verify: 'بررسی',
-    dohShort: 'DoH',
-    all: 'همه',
-    global: 'جهانی',
-    iran: 'تحریم‌شکن',
-    fav: 'محبوب‌ها',
-    searchPlaceholder: 'جستجو...',
-    addProfile: '+ افزودن پروفایل',
-    importJson: 'ورود JSON',
-    exportJson: 'خروجی JSON',
-    restoreBackup: 'بازگردانی بکاپ',
-    checkUpdates: 'بررسی نسخه جدید',
-    copyLogs: 'کپی',
-    startWin: 'اجرا با روشن شدن ویندوز',
-    startMin: 'اجرای مخفی در سینی سیستم',
-    autoApply: 'اعمال خودکار آخرین دی‌ان‌اس',
-    autoUpdate: 'بررسی آپدیت گیت‌هاب در شروع',
-    persianLang: 'زبان فارسی (RTL)',
-    connectedPrefix: 'متصل',
-    dhcpStatus: 'خودکار (DHCP)',
-    activityTitle: 'گزارش فعالیت',
-    dnsLabel: 'DNS',
-  },
+  appTitle: 'Oracle',
+  tabDns: 'DNS Servers',
+  tabProfiles: 'Profiles',
+  tabSettings: 'Settings',
+  findFastest: 'Fastest',
+  flush: 'Flush',
+  dhcp: 'DHCP',
+  verify: 'Verify',
+  dohShort: 'DoH',
+  all: 'All',
+  global: 'Global',
+  iran: 'Bypass',
+  fav: 'Saved',
+  searchPlaceholder: 'Search DNS...',
+  addProfile: '+ Add Profile',
+  importJson: 'Import',
+  exportJson: 'Export',
+  restoreBackup: 'Restore Backup',
+  checkUpdates: 'Check Updates',
+  copyLogs: 'Copy',
+  startWin: 'Start with Windows',
+  startMin: 'Start minimized to tray',
+  autoApply: 'Auto-apply last DNS on launch',
+  autoUpdate: 'Check GitHub Releases on launch',
+  connectedPrefix: 'CONNECTED',
+  dhcpStatus: 'AUTOMATIC (DHCP)',
+  activityTitle: 'Activity',
+  dnsLabel: 'DNS',
 };
 
 function nowStamp(): string {
@@ -118,7 +84,6 @@ export function OracleDesktopWindow({
   const [activeNav, setActiveNav] = useState<'dns' | 'profiles' | 'settings'>('dns');
   const [filterCat, setFilterCat] = useState<'all' | 'Global' | 'IranFriendly' | 'favorites'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isPersian, setIsPersian] = useState(false);
   const [enableDoh, setEnableDoh] = useState(true);
   const [startWithWindows, setStartWithWindows] = useState(false);
   const [startMinimized, setStartMinimized] = useState(false);
@@ -144,7 +109,7 @@ export function OracleDesktopWindow({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const terminalScrollRef = useRef<HTMLDivElement>(null);
-  const t = isPersian ? COPY.fa : COPY.en;
+  const t = COPY;
 
   useEffect(() => {
     if (controlledPresetId) {
@@ -428,33 +393,25 @@ export function OracleDesktopWindow({
 
   return (
     <div
-      dir={isPersian ? 'rtl' : 'ltr'}
       data-testid="oracle-desktop-window"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 90% 42% at 50% 22%, rgba(56, 189, 248, 0.08), transparent 72%)',
       }}
-      className={`relative w-[420px] h-[640px] rounded-[14px] bg-[#0E1015] text-[#F3F5F8] border border-[#202634] shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col p-3.5 select-none overflow-hidden ${
-        isPersian ? 'font-persian' : ''
-      }`}
+      className="relative w-[420px] h-[640px] rounded-[14px] bg-[#0E1015] text-[#F3F5F8] border border-[#202634] shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col p-3.5 select-none overflow-hidden"
     >
-      {/* 1. Minimalist Window Header (Single Theme — Language Switch Only) */}
+      {/* 1. Minimalist Window Header */}
       <div className="flex items-center justify-between h-7 mb-2 shrink-0">
         <div className="flex items-center gap-2">
-          <OracleLogo size={18} />
-          <span className="font-display font-semibold text-[13.5px] tracking-tight text-[#F3F5F8]">
+          <OracleLogo size={22} />
+          <span className="font-display font-bold text-[14px] tracking-tight text-[#F3F5F8]">
             {t.appTitle}
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsPersian((v) => !v)}
-          aria-label="Toggle English or Persian language"
-          className="px-2 h-6 rounded-md flex items-center justify-center text-[10.5px] font-mono-code text-[#9AA4B5] hover:bg-[#1C222E] hover:text-[#F3F5F8] transition-colors cursor-pointer"
-        >
-          {isPersian ? 'EN' : 'فا'}
-        </button>
+        <span className="font-mono-code text-[10px] text-[#636D80] tracking-wider uppercase">
+          v1.0
+        </span>
       </div>
 
       {/* 2. Unified Network Adapter & Live DNS Strip */}
@@ -830,14 +787,13 @@ export function OracleDesktopWindow({
         )}
 
         {activeNav === 'settings' && (
-          <div className="flex-1 overflow-y-auto scrollbar-hidden space-y-2.5">
+          <div className="flex-1 overflow-y-auto scrollbar-hidden space-y-2">
             <div className="rounded-[11px] bg-[#151922] border border-[#202634] divide-y divide-[#1D2330] px-3">
               {[
                 [t.startWin, startWithWindows, setStartWithWindows],
                 [t.startMin, startMinimized, setStartMinimized],
                 [t.autoApply, autoApplyLast, setAutoApplyLast],
                 [t.autoUpdate, autoUpdate, setAutoUpdate],
-                [t.persianLang, isPersian, setIsPersian],
               ].map(([label, val, setter]) => {
                 const enabled = Boolean(val);
                 return (
@@ -847,7 +803,7 @@ export function OracleDesktopWindow({
                     role="switch"
                     aria-checked={enabled}
                     onClick={() => (setter as (v: boolean) => void)(!enabled)}
-                    className="w-full flex items-center justify-between py-2.5 text-xs text-start cursor-pointer"
+                    className="w-full flex items-center justify-between py-2 text-xs text-start cursor-pointer"
                   >
                     <span className="text-[#F3F5F8]">{String(label)}</span>
                     <span

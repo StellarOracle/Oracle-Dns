@@ -1,28 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
   <defs>
-    <linearGradient id="obsidianBg" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#19202C" />
-      <stop offset="100%" stop-color="#0E1015" />
+    <linearGradient id="bgShell" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A2232" />
+      <stop offset="100%" stop-color="#0B0E14" />
     </linearGradient>
-    <linearGradient id="skyArc" x1="44" y1="72" x2="212" y2="184" gradientUnits="userSpaceOnUse">
+    <linearGradient id="prismStroke" x1="48" y1="48" x2="208" y2="208" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#22D3EE" />
       <stop offset="100%" stop-color="#34D399" />
     </linearGradient>
-    <radialGradient id="irisCore" cx="50%" cy="45%" r="55%">
-      <stop offset="0%" stop-color="#BAE6FD" />
-      <stop offset="55%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#0284C7" />
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
     </radialGradient>
+    <linearGradient id="coreDiamond" x1="104" y1="98" x2="152" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
   </defs>
 
-  <rect x="16" y="16" width="224" height="224" rx="56" fill="url(#obsidianBg)" stroke="#262E3F" stroke-width="5" />
+  <!-- Rounded Obsidian Squircle -->
+  <rect x="14" y="14" width="228" height="228" rx="60" fill="url(#bgShell)" stroke="#263044" stroke-width="4" />
+
+  <!-- Subtle Core Ambient Glow -->
+  <circle cx="128" cy="128" r="70" fill="url(#coreGlow)" />
+
+  <!-- Outer Split Geometric Orbital Ring (Radar / DNS Signal) -->
   <path
-    d="M42 128C64 90 95 72 128 72C161 72 192 90 214 128C192 166 161 184 128 184C95 184 64 166 42 128Z"
-    stroke="url(#skyArc)"
+    d="M64 82 A 76 76 0 0 1 192 82"
+    stroke="url(#prismStroke)"
     stroke-width="11"
     stroke-linecap="round"
-    stroke-linejoin="round"
   />
-  <circle cx="128" cy="128" r="32" stroke="#38BDF8" stroke-width="6.5" fill="#0E1015" />
-  <circle cx="128" cy="128" r="14" fill="url(#irisCore)" />
+  <path
+    d="M192 174 A 76 76 0 0 1 64 174"
+    stroke="url(#prismStroke)"
+    stroke-width="11"
+    stroke-linecap="round"
+  />
+
+  <!-- Inner Sleek Aperture Ring -->
+  <circle cx="128" cy="128" r="44" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="3.5" />
+
+  <!-- Faceted Prism Core -->
+  <path
+    d="M128 96 L160 128 L128 160 L96 128 Z"
+    fill="url(#coreDiamond)"
+  />
+  <circle cx="128" cy="128" r="8" fill="#0B0E14" />
 </svg>

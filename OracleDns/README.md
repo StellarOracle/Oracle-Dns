@@ -10,27 +10,26 @@
 
 ---
 
-## Screenshots
+## Preview
 
-| Dark Mode (English) | Light Mode &amp; Persian (RTL) |
-| :---: | :---: |
-| `docs/screenshots/oracle-dark-en.png` *(placeholder)* | `docs/screenshots/oracle-light-fa.png` *(placeholder)* |
+| Obsidian Graphite Dark UI |
+| :---: |
+| `docs/screenshots/oracle-dark-en.png` *(placeholder)* |
 
 ---
 
 ## Features
-- **Borderless 420×640 Terminal-Modern UI** with Windows 11 Mica backdrop, rounded corners, and Dark/Light themes.
+- **Borderless 420×640 Obsidian Graphite UI** with Windows 11 Mica backdrop, rounded corners, and clean single dark theme.
 - **Active Adapter Detection**: Automatically lists Wi-Fi and Ethernet adapters with live IPv4/IPv6 DNS readouts.
 - **13 Built-In Presets**:
   - **Global**: Cloudflare, Google Public DNS, Quad9, OpenDNS, AdGuard DNS, CleanBrowsing, Comodo Secure.
-  - **Iran-Friendly**: Shecan, 403.online, Electro, Radar Game, Begzar, Pishgaman.
+  - **Bypass & Gaming**: Shecan, 403.online, Electro, Radar Game, Begzar, Pishgaman.
 - **Latency Benchmarking**: Ping individual servers or click **Find Fastest** to benchmark all servers concurrently.
 - **Custom Profiles & JSON Sync**: Add, edit, delete, favorite, import, and export custom IPv4/IPv6/DoH profiles.
 - **Windows 11 DoH**: Enable encrypted DNS over HTTPS via `netsh dns add encryption`.
 - **First-Run Safety Backup**: Automatically saves your original DNS settings on launch and restores them anytime.
 - **Connectivity Verification**: Direct UDP/53 RFC 1035 query check + one-click `ipconfig /flushdns` and DHCP reset.
 - **System Tray & Autostart**: Minimize to tray with quick-switch presets, start with Windows, auto-apply last DNS.
-- **Bilingual UI**: Full English (LTR) and Persian / فارسی (RTL) localization.
 - **Zero Telemetry**: No tracking or analytics; only DNS tests and optional GitHub Releases update checks.
 
 ---
@@ -64,8 +63,6 @@ dotnet publish src/OracleDns/OracleDns.csproj `
   -r win-x64 `
   --self-contained true `
   -p:PublishSingleFile=true `
-  -p:PublishTrimmed=true `
-  -p:TrimMode=partial `
   -o publish/win-x64
 ```
 

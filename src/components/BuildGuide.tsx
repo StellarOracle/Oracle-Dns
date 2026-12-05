@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, Terminal } from 'lucide-react';
 
-const PUBLISH_CMD = `dotnet publish src/OracleDns/OracleDns.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -p:TrimMode=partial -o publish/win-x64`;
+const PUBLISH_CMD = `dotnet publish src/OracleDns/OracleDns.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/win-x64`;
 
 const STEPS = [
   {
@@ -16,13 +16,13 @@ const STEPS = [
   },
   {
     title: '3. Publish Single-File Self-Contained Executable',
-    body: 'Produces a compressed, trimmed win-x64 Oracle.exe with embedded native libraries and no runtime installation required.',
+    body: 'Produces a compressed win-x64 Oracle.exe with embedded native libraries and no runtime installation required.',
     code: PUBLISH_CMD,
   },
   {
     title: '4. Automated GitHub Releases (EXE + Setup Installer)',
-    body: 'Push a semantic tag (e.g. v1.0.0) to trigger .github/workflows/release.yml and attach both Oracle.exe and OracleDns-Setup-1.0.0-win-x64.exe automatically.',
-    code: 'git tag v1.0.0 && git push origin v1.0.0',
+    body: 'Push to main/master (or push a tag like v1.0.0) to trigger .github/workflows/release.yml and publish both Oracle.exe and OracleDns-Setup-1.0.0-win-x64.exe to GitHub Releases.',
+    code: 'git add . && git commit -m "Release Oracle DNS" && git push',
   },
 ];
 

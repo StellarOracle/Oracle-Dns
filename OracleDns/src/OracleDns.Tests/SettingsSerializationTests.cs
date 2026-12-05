@@ -14,7 +14,6 @@ public sealed class SettingsSerializationTests : IDisposable
         var service = new SettingsService(_tempDir);
         var original = new AppSettings
         {
-            Language = AppLanguage.Persian,
             EnableDoh = true,
             AutoApplyLastDns = true,
             CustomProfiles =
@@ -32,7 +31,7 @@ public sealed class SettingsSerializationTests : IDisposable
         await service.SaveSettingsAsync(original);
         var loaded = await service.LoadSettingsAsync();
 
-        Assert.Equal(AppLanguage.Persian, loaded.Language);
+        Assert.True(loaded.AutoApplyLastDns);
         Assert.True(loaded.EnableDoh);
         Assert.Single(loaded.CustomProfiles);
         Assert.Equal("Office Resolver", loaded.CustomProfiles[0].Name);

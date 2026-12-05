@@ -98,7 +98,8 @@ public sealed class NetworkService : INetworkService
             using var key = Registry.LocalMachine.OpenSubKey(
                 $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapterGuid}");
             var nameServer = key?.GetValue("NameServer") as string;
-            return string.IsNullOrWhiteSpace(nameServer);
+            var profileNameServer = key?.GetValue("ProfileNameServer") as string;
+            return string.IsNullOrWhiteSpace(nameServer) && string.IsNullOrWhiteSpace(profileNameServer);
         }
         catch
         {

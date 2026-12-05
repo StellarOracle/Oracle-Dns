@@ -32,8 +32,8 @@ public sealed class DnsService : IDnsService
         if (!string.IsNullOrWhiteSpace(preset.SecondaryIpv4) && DnsValidator.IsValidIpv4(preset.SecondaryIpv4))
             ipv4Servers.Add(preset.SecondaryIpv4.Trim());
 
-        // 1. Apply IPv4 DNS via WMI (Win32_NetworkAdapterConfiguration)
-        await Task.Run(() => SetIpv4DnsViaWmi(adapter.Id, [.. ipv4Servers]), ct);
+        // 1. Apply IPv4 DNS via netsh (InterfaceIndex), PowerShell Set-DnsClientServerAddress, or WMI fallback
+        await SetIpv4DnsReliableAsync(adapter, [.. ipv4Servers], ct);
 
         // 2. Apply IPv6 DNS via netsh if provided, otherwise reset IPv6 DNS to DHCP to prevent leaks
         if (!string.IsNullOrWhiteSpace(preset.PrimaryIpv6) && DnsValidator.IsValidIpv6(preset.PrimaryIpv6))
@@ -76,13 +76,14 @@ public sealed class DnsService : IDnsService
             }
         }
 
-        await FlushDnsCacheAsync(ct);
+        await RunProcessAsync("ipconfig", "/flushdns", ct, ignoreNonZero: true);
+        await Task.Delay(350, ct);
     }
 
     public async Task ResetToDhcpAsync(NetworkAdapterInfo adapter, CancellationToken ct = default)
     {
-        // Reset IPv4 DNS via WMI (passing null restores DHCP)
-        await Task.Run(() => SetIpv4DnsViaWmi(adapter.Id, null), ct);
+        // Reset IPv4 DNS via netsh / PowerShell / WMI fallback
+        await SetIpv4DnsReliableAsync(adapter, null, ct);
 
         // Reset IPv6 DNS via netsh
         await RunProcessAsync("netsh",
@@ -98,7 +99,8 @@ public sealed class DnsService : IDnsService
             }
         }
 
-        await FlushDnsCacheAsync(ct);
+        await RunProcessAsync("ipconfig", "/flushdns", ct, ignoreNonZero: true);
+        await Task.Delay(350, ct);
     }
 
     public Task FlushDnsCacheAsync(CancellationToken ct = default) =>
@@ -135,11 +137,11 @@ public sealed class DnsService : IDnsService
 
             if (entry.WasDhcpIpv4 || entry.Ipv4Dns.Count == 0)
             {
-                await Task.Run(() => SetIpv4DnsViaWmi(adapter.Id, null), ct);
+                await SetIpv4DnsReliableAsync(adapter, null, ct);
             }
             else
             {
-                await Task.Run(() => SetIpv4DnsViaWmi(adapter.Id, [.. entry.Ipv4Dns]), ct);
+                await SetIpv4DnsReliableAsync(adapter, [.. entry.Ipv4Dns], ct);
             }
 
             if (entry.WasDhcpIpv6 || entry.Ipv6Dns.Count == 0)
@@ -156,7 +158,8 @@ public sealed class DnsService : IDnsService
             }
         }
 
-        await FlushDnsCacheAsync(ct);
+        await RunProcessAsync("ipconfig", "/flushdns", ct, ignoreNonZero: true);
+        await Task.Delay(350, ct);
     }
 
     public async Task<DnsVerificationResult> VerifyDnsConnectivityAsync(
@@ -198,6 +201,74 @@ public sealed class DnsService : IDnsService
                 sw.ElapsedMilliseconds,
                 false,
                 $"DNS query to {serverToQuery} failed: {ex.Message}");
+        }
+    }
+
+    private static async Task SetIpv4DnsReliableAsync(NetworkAdapterInfo adapter, string[]? dnsServers, CancellationToken ct)
+    {
+        var netshTarget = adapter.InterfaceIndex > 0
+            ? adapter.InterfaceIndex.ToString()
+            : $"\"{adapter.Name.Replace("\"", "\\\"")}\"";
+
+        string? netshError = null;
+        try
+        {
+            if (dnsServers is null || dnsServers.Length == 0)
+            {
+                await RunProcessAsync("netsh",
+                    $"interface ipv4 set dnsservers name={netshTarget} source=dhcp",
+                    ct);
+            }
+            else
+            {
+                await RunProcessAsync("netsh",
+                    $"interface ipv4 set dnsservers name={netshTarget} source=static address={dnsServers[0]} validate=no",
+                    ct);
+
+                if (dnsServers.Length > 1)
+                {
+                    await RunProcessAsync("netsh",
+                        $"interface ipv4 add dnsservers name={netshTarget} address={dnsServers[1]} index=2 validate=no",
+                        ct);
+                }
+            }
+            return;
+        }
+        catch (Exception ex)
+        {
+            netshError = ex.Message;
+        }
+
+        string? psError = null;
+        try
+        {
+            var psTarget = adapter.InterfaceIndex > 0
+                ? $"-InterfaceIndex {adapter.InterfaceIndex}"
+                : $"-InterfaceAlias '{adapter.Name.Replace("'", "''")}'";
+
+            var psCommand = (dnsServers is null || dnsServers.Length == 0)
+                ? $"Set-DnsClientServerAddress {psTarget} -ResetServerAddresses"
+                : $"Set-DnsClientServerAddress {psTarget} -ServerAddresses @('{string.Join("','", dnsServers)}')";
+
+            await RunProcessAsync("powershell.exe",
+                $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"{psCommand}\"",
+                ct);
+            return;
+        }
+        catch (Exception ex)
+        {
+            psError = ex.Message;
+        }
+
+        try
+        {
+            await Task.Run(() => SetIpv4DnsViaWmi(adapter.Id, dnsServers), ct);
+        }
+        catch (Exception wmiEx)
+        {
+            throw new InvalidOperationException(
+                $"DNS update failed ({netshError ?? "netsh error"}; {psError ?? "ps error"}; {wmiEx.Message})",
+                wmiEx);
         }
     }
 

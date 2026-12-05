@@ -3,20 +3,18 @@
 
 @layer base {
   body {
-    font-family: "DM Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: 0;
   }
 
   .font-display {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   .font-mono-code {
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
-  }
-
-  .font-persian {
-    font-family: "Vazirmatn", "DM Sans", system-ui, sans-serif;
   }
 
   .scrollbar-hidden {
