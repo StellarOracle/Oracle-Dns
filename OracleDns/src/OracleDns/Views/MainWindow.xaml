@@ -257,7 +257,7 @@
                         Width="78" Height="78"
                         Cursor="Hand"
                         Command="{Binding ToggleConnectionCommand}"
-                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolToVis}}">
+                        IsEnabled="{Binding IsNotBusy}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Grid>
